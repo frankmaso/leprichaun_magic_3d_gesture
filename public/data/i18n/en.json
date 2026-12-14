@@ -1,0 +1,121 @@
+{
+  "title": "The Leprechaun Saga",
+  "subtitle": "Alf's Clearing",
+  "loading": "Loading…",
+  "loadingStep": {
+    "data": "Reading the scrolls…",
+    "world": "The forest takes shape…",
+    "audio": "Tuning the harmonica…",
+    "hands": "Preparing hand tracking…",
+    "ready": "Ready"
+  },
+  "rotate": "Rotate your phone to landscape",
+  "menu": {
+    "play": "Play with your hands",
+    "playNoCam": "Play without camera",
+    "calibrate": "Calibrate hands",
+    "settings": "Settings",
+    "controls": "Controls",
+    "language": "Language",
+    "resume": "Resume",
+    "quit": "Back to menu",
+    "back": "Back",
+    "paused": "Paused",
+    "gestureTest": "Gesture test page"
+  },
+  "camera": {
+    "title": "Use the camera?",
+    "body": "Alf casts magic with your hand gestures. Recognition runs <b>entirely on this device</b>: no image, video or camera data ever leaves your browser or is stored.",
+    "distance": "Stand 1–2 metres from the screen, with your hands well lit.",
+    "allow": "Turn on camera",
+    "deny": "Play without camera",
+    "error": "Camera unavailable: you can play with keyboard, mouse or touch.",
+    "insecure": "The camera requires an HTTPS page (or localhost)."
+  },
+  "calib": {
+    "title": "Calibration",
+    "intro": "Stand 1–2 metres away and raise one hand toward the camera.",
+    "palm": "Show your open PALM and hold it still",
+    "fist": "Close your hand into a FIST",
+    "pinch": "Touch thumb and index finger: PINCH",
+    "done": "Done! Your hands are ready.",
+    "partial": "Partial calibration: default values will fill the gaps.",
+    "noHand": "I can't see your hand",
+    "tooClose": "Too close: take a step back",
+    "tooFar": "Too far: come a little closer",
+    "skip": "Skip"
+  },
+  "hud": {
+    "wave": "Wave {n} of {total}",
+    "waveIncoming": "The shadows draw near…",
+    "waveCleared": "Wave repelled",
+    "puzzle": "The path is sealed",
+    "pathOpen": "The path opens",
+    "health": "Life",
+    "mana": "Magic",
+    "ready": "ready",
+    "gameOver": "Alf falls into shadow…",
+    "retry": "Retry",
+    "victory": "The clearing is safe",
+    "continue": "Continue"
+  },
+  "spells": {
+    "shield": "Shield of light",
+    "bolt": "Energy bolt",
+    "gust": "Gust of wind",
+    "telekinesis": "Telekinesis",
+    "nova": "Burst",
+    "wisp": "Rune of the wisps"
+  },
+  "controlsHelp": {
+    "title": "Controls",
+    "gestures": "Gestures",
+    "keyboard": "Keyboard & mouse",
+    "touch": "Touch",
+    "g_shield": "Hold open palm → Shield",
+    "g_bolt": "Fist, pull back, push toward the screen → Bolt",
+    "g_gust": "Palm sweeping sideways → Wind",
+    "g_tk": "Pinch, drag, open fingers → Telekinesis",
+    "g_nova": "Two hands close together, then spread → Burst",
+    "g_rune": "Fist → Palm → Two fingers → Rune",
+    "k_shield": "Hold Space or right mouse button → Shield",
+    "k_bolt": "Hold and release left click (or F) → Bolt",
+    "k_gust": "Q / E → Wind left / right",
+    "k_tk": "Hold T over a rock, move the mouse, release → Telekinesis",
+    "k_nova": "R → Burst",
+    "k_rune": "1 → Rune",
+    "k_other": "D debug · P painterly look · Esc pause",
+    "t_info": "Use the spell buttons; tap a target to aim. For telekinesis, drag a finger from a rock."
+  },
+  "settings": {
+    "title": "Settings",
+    "quality": "Quality",
+    "auto": "Automatic",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+    "painterly": "Painterly look",
+    "debug": "Debug mode (FPS and tracking)",
+    "music": "Music",
+    "sfx": "Effects",
+    "showCamera": "Show camera preview",
+    "on": "On",
+    "off": "Off"
+  },
+  "debug": {
+    "fps": "FPS",
+    "quality": "Quality",
+    "tracking": "Tracking",
+    "detect": "Detections/s",
+    "inference": "Inference",
+    "hands": "Hands"
+  },
+  "test": {
+    "title": "Gesture test",
+    "start": "Start camera",
+    "simulate": "Simulated hand (mouse)",
+    "simHelp": "Simulated hand: move the mouse; keys 1 palm · 2 fist · 3 pinch · 4 two fingers · 5 index; wheel = distance.",
+    "events": "Events",
+    "back": "Back to the game"
+  }
+}

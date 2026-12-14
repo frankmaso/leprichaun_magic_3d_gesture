@@ -1,0 +1,442 @@
+import { EventBus } from '../core/EventBus.js';
+import { OneEuroArrayFilter } from './OneEuroFilter.js';
+import { computeFeatures } from './handFeatures.js';
+import { classifyPose, DEFAULT_CALIBRATION } from './PoseClassifier.js';
+
+/**
+ * GESTURE ENGINE
+ * Riceve i risultati grezzi di MediaPipe (o di qualunque sorgente con lo stesso formato),
+ * li filtra e li trasforma in eventi puliti. Non sa nulla del gioco.
+ *
+ * Eventi emessi (payload tra graffe):
+ *  hand:found {hand} · hand:lost {hand}
+ *  pose:start {hand,pose,x,y} · pose:end {hand,pose}   (posa tenuta e confermata)
+ *  push {hand,strength,x,y}                             (pugno spinto verso la fotocamera)
+ *  swipe {hand,dir,speed,x,y}                           (palmo che scorre di lato)
+ *  pinch:start / pinch:move {hand,x,y} · pinch:end {hand,x,y,vx,vy}
+ *  spread {strength,x,y}                                (due mani che si allargano)
+ *  sequence:progress {id,step,total} · sequence {id}    (rune: pose in fila)
+ *
+ * Stato leggibile ogni fotogramma (per l'interfaccia): engine.hands, engine.spreadReady, engine.stats.
+ */
+
+const LANDMARKS = 21;
+
+export const DEFAULT_GESTURE_CONFIG = {
+  holdTime: { palm: 0.4, fist: 0.3, pinch: 0.3, two: 0.35, point: 0.35 },
+  graceTime: 0.15,
+  lostTime: 0.3,
+  stillSpeed: 0.9,
+  filter: { minCutoff: 1.2, beta: 8.0, dCutoff: 1.0 },
+  push: { window: 0.4, growth: 0.16, maxChargeTime: 1.4, pullFull: 0.2, cooldown: 0.5 },
+  swipe: { window: 0.35, minDistance: 0.22, cooldown: 0.7 },
+  pinch: { throwWindow: 0.15 },
+  spread: { window: 0.6, startMax: 0.35, minDelta: 0.35, readyTime: 0.3, cooldown: 1.5 },
+  sequences: [],
+  sequenceWindow: 3.0,
+};
+
+function makeHand(id) {
+  return {
+    id,
+    present: false,
+    lastSeen: -1,
+    handedness: '',
+    score: 0,
+    img: new Float32Array(LANDMARKS * 3),
+    world: new Float32Array(LANDMARKS * 3),
+    imgFilter: null,
+    worldFilter: null,
+    features: null,
+    rawPose: 'none',
+    candidate: 'none',
+    candidateSince: 0,
+    pose: 'none',            // posa confermata
+    poseSince: 0,
+    mismatchSince: -1,
+    holdProgress: 0,          // 0..1 mentre la posa candidata viene confermata
+    history: [],              // {t,x,y,size,px,py,open}
+    fist: { active: false, s0: 0, start: 0, minSize: 1, charge: 0, cooldownUntil: 0, otherSince: -1 },
+    swipeCooldownUntil: 0,
+    pinching: false,
+  };
+}
+
+function median(arr) {
+  if (!arr.length) return 0;
+  const s = [...arr].sort((a, b) => a - b);
+  return s[Math.floor(s.length / 2)];
+}
+
+export class GestureEngine extends EventBus {
+  /**
+   * @param {Partial<typeof DEFAULT_GESTURE_CONFIG>} [config]
+   * @param {Partial<typeof DEFAULT_CALIBRATION>} [calibration]
+   */
+  constructor(config = {}, calibration = {}) {
+    super();
+    this.config = { ...DEFAULT_GESTURE_CONFIG, ...config };
+    this.config.holdTime = { ...DEFAULT_GESTURE_CONFIG.holdTime, ...(config.holdTime || {}) };
+    for (const k of ['filter', 'push', 'swipe', 'pinch', 'spread']) {
+      this.config[k] = { ...DEFAULT_GESTURE_CONFIG[k], ...(config[k] || {}) };
+    }
+    this.calibration = { ...DEFAULT_CALIBRATION, ...calibration };
+    /** @type {ReturnType<typeof makeHand>[]} */
+    this.hands = [makeHand(0), makeHand(1)];
+    this.spreadReady = 0;
+    this.spreadHistory = [];
+    this.spreadCooldownUntil = 0;
+    this.seqBuffer = [];
+    this.seqProgress = new Map();
+    this.enabled = true;
+    this.stats = { detectFps: 0, inferenceMs: 0, handsVisible: 0, quality: 0, lastT: 0 };
+    this._frames = [];
+  }
+
+  setCalibration(c) {
+    this.calibration = { ...DEFAULT_CALIBRATION, ...c };
+  }
+
+  setFilterParams(p) {
+    Object.assign(this.config.filter, p);
+    for (const h of this.hands) {
+      h.imgFilter?.setParams(this.config.filter);
+      h.worldFilter?.setParams(this.config.filter);
+    }
+  }
+
+  /**
+   * Elabora un risultato di HandLandmarker.
+   * @param {{landmarks:{x:number,y:number,z:number}[][], worldLandmarks:{x:number,y:number,z:number}[][], handedness?:{categoryName:string,score:number}[][]}} result
+   * @param {number} tMs timestamp in millisecondi (performance.now)
+   * @param {number} aspect larghezza/altezza del video
+   * @param {number} [inferenceMs]
+   */
+  process(result, tMs, aspect = 4 / 3, inferenceMs = 0) {
+    const t = tMs / 1000;
+    this.aspect = aspect;
+    this._updateStats(t, result, inferenceMs);
+    if (!this.enabled) return;
+
+    const detections = (result.landmarks || []).map((lm, i) => {
+      const w = result.worldLandmarks?.[i] || lm;
+      const flatImg = new Float32Array(LANDMARKS * 3);
+      const flatWorld = new Float32Array(LANDMARKS * 3);
+      for (let j = 0; j < LANDMARKS; j++) {
+        // Specchiamo la X: il giocatore vede sé stesso come in uno specchio.
+        flatImg[j * 3] = 1 - lm[j].x;
+        flatImg[j * 3 + 1] = lm[j].y;
+        flatImg[j * 3 + 2] = lm[j].z;
+        flatWorld[j * 3] = -w[j].x;
+        flatWorld[j * 3 + 1] = w[j].y;
+        flatWorld[j * 3 + 2] = w[j].z;
+      }
+      const cx = (flatImg[0] + flatImg[27]) / 2;
+      const cy = (flatImg[1] + flatImg[28]) / 2;
+      const cat = result.handedness?.[i]?.[0];
+      return { flatImg, flatWorld, cx, cy, label: cat?.categoryName || '', score: cat?.score ?? 1 };
+    });
+
+    // Associa ogni rilevamento allo slot più vicino (identità stabile anche se
+    // MediaPipe confonde destra/sinistra).
+    const used = new Set();
+    const assigned = new Map();
+    for (const det of detections.slice(0, 2)) {
+      let best = -1;
+      let bestD = Infinity;
+      for (const h of this.hands) {
+        if (used.has(h.id)) continue;
+        const last = h.history[h.history.length - 1];
+        const d = h.present && last ? Math.hypot(last.x - det.cx, last.y - det.cy) : 10 + h.id;
+        if (d < bestD) { bestD = d; best = h.id; }
+      }
+      used.add(best);
+      assigned.set(best, det);
+    }
+
+    for (const h of this.hands) {
+      const det = assigned.get(h.id);
+      if (det) this._updateHand(h, det, t, aspect);
+      else if (h.present && t - h.lastSeen > this.config.lostTime) this._loseHand(h, t);
+    }
+    this._updateSpread(t, aspect);
+  }
+
+  _updateStats(t, result, inferenceMs) {
+    this._frames.push(t);
+    while (this._frames.length && t - this._frames[0] > 1) this._frames.shift();
+    const s = this.stats;
+    s.detectFps = this._frames.length;
+    s.inferenceMs = s.inferenceMs * 0.9 + inferenceMs * 0.1;
+    s.handsVisible = result.landmarks?.length || 0;
+    const scores = (result.handedness || []).map((h) => h[0]?.score ?? 0);
+    const q = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
+    s.quality = s.quality * 0.85 + q * 0.15;
+    s.lastT = t;
+  }
+
+  _updateHand(h, det, t, aspect) {
+    const cfg = this.config;
+    if (!h.present) {
+      h.imgFilter = h.imgFilter || new OneEuroArrayFilter(LANDMARKS * 3, cfg.filter);
+      h.worldFilter = h.worldFilter || new OneEuroArrayFilter(LANDMARKS * 3, cfg.filter);
+      h.imgFilter.reset();
+      h.worldFilter.reset();
+      h.history.length = 0;
+      h.present = true;
+      this.emit('hand:found', { hand: h.id });
+    }
+    h.lastSeen = t;
+    h.handedness = det.label;
+    h.score = det.score;
+    h.imgFilter.filter(det.flatImg, t, h.img);
+    h.worldFilter.filter(det.flatWorld, t, h.world);
+
+    const f = computeFeatures(h.img, h.world, aspect);
+    h.features = f;
+    const { pose: raw, ext } = classifyPose(f, this.calibration, h.rawPose);
+    h.rawPose = raw;
+    const openness = (ext.index + ext.middle + ext.ring + ext.pinky) / 4;
+
+    h.history.push({ t, x: f.center.x, y: f.center.y, size: f.palmSize, px: f.pinchPoint.x, py: f.pinchPoint.y, open: openness, raw });
+    while (h.history.length && t - h.history[0].t > 0.8) h.history.shift();
+
+    const speed = this._speed(h, 0.15, aspect);
+
+    // --- Conferma delle pose tenute ---
+    if (raw !== h.candidate) {
+      h.candidate = raw;
+      h.candidateSince = t;
+    }
+    // Il palmo si conferma solo se la mano è quasi ferma (altrimenti è uno scorrimento).
+    if (h.candidate === 'palm' && speed > cfg.stillSpeed) h.candidateSince = t;
+
+    const holdT = cfg.holdTime[h.candidate] ?? 0.35;
+    if (h.candidate !== h.pose) {
+      h.holdProgress = h.candidate === 'none' ? 0 : Math.min(1, (t - h.candidateSince) / holdT);
+      if (h.pose !== 'none') {
+        if (h.mismatchSince < 0) h.mismatchSince = t;
+        if (t - h.mismatchSince > cfg.graceTime) this._endPose(h, t);
+      }
+      if (h.candidate !== 'none' && h.holdProgress >= 1) this._startPose(h, h.candidate, t);
+    } else {
+      h.mismatchSince = -1;
+      h.holdProgress = h.pose === 'none' ? 0 : 1;
+    }
+
+    this._updatePush(h, t);
+    this._updateSwipe(h, t, aspect);
+    if (h.pinching) {
+      this.emit('pinch:move', { hand: h.id, x: f.pinchPoint.x, y: f.pinchPoint.y });
+    }
+  }
+
+  _speed(h, window, aspect) {
+    const hist = h.history;
+    if (hist.length < 2) return 0;
+    const last = hist[hist.length - 1];
+    let first = hist[0];
+    for (const s of hist) { if (last.t - s.t <= window) { first = s; break; } }
+    const dt = last.t - first.t;
+    if (dt <= 0) return 0;
+    return Math.hypot((last.x - first.x) * aspect, last.y - first.y) / dt;
+  }
+
+  _startPose(h, pose, t) {
+    h.pose = pose;
+    h.poseSince = t;
+    h.mismatchSince = -1;
+    const f = h.features;
+    this.emit('pose:start', { hand: h.id, pose, x: f.center.x, y: f.center.y });
+    if (pose === 'pinch') {
+      h.pinching = true;
+      this.emit('pinch:start', { hand: h.id, x: f.pinchPoint.x, y: f.pinchPoint.y });
+    }
+    if (pose === 'fist') {
+      const fs = h.fist;
+      if (t >= fs.cooldownUntil) {
+        fs.active = true;
+        fs.s0 = f.palmSize;
+        fs.minSize = f.palmSize;
+        fs.start = t;
+        fs.charge = 0;
+      }
+    }
+    this._pushSequence(pose, t);
+  }
+
+  _endPose(h, t) {
+    const pose = h.pose;
+    if (pose === 'none') return;
+    if (pose === 'pinch' && h.pinching) {
+      h.pinching = false;
+      const v = this._pinchVelocity(h, t);
+      const last = h.history[h.history.length - 1];
+      this.emit('pinch:end', { hand: h.id, x: last?.px ?? 0.5, y: last?.py ?? 0.5, vx: v.vx, vy: v.vy });
+    }
+    h.pose = 'none';
+    h.mismatchSince = -1;
+    this.emit('pose:end', { hand: h.id, pose });
+  }
+
+  _pinchVelocity(h, t) {
+    const win = this.config.pinch.throwWindow;
+    const hist = h.history.filter((s) => t - s.t <= win + 0.05);
+    if (hist.length < 2) return { vx: 0, vy: 0 };
+    const a = hist[0];
+    const b = hist[hist.length - 1];
+    const dt = Math.max(1e-3, b.t - a.t);
+    return { vx: (b.px - a.px) / dt, vy: (b.py - a.py) / dt };
+  }
+
+  _updatePush(h, t) {
+    const fs = h.fist;
+    const cfg = this.config.push;
+    if (!fs.active) { fs.charge = 0; return; }
+    const f = h.features;
+    // Il pugno può "aprirsi" proprio mentre spinge: teniamo valido il tracciamento
+    // finché la posa grezza è pugno o indefinita, o finché siamo nella finestra di grazia.
+    const stillFist = h.pose === 'fist' || h.rawPose === 'fist' || h.rawPose === 'none';
+    if (stillFist) fs.otherSince = -1;
+    else if (fs.otherSince < 0) fs.otherSince = t;
+    if (!stillFist && t - fs.otherSince > 0.25) {
+      fs.active = false;
+      fs.charge = 0;
+      return;
+    }
+    if (f.palmSize < fs.minSize) fs.minSize = f.palmSize;
+    const pulled = Math.max(0, 1 - fs.minSize / Math.max(1e-4, fs.s0));
+    const timeCharge = Math.min(1, (t - fs.start) / cfg.maxChargeTime);
+    const pullCharge = Math.min(1, pulled / cfg.pullFull);
+    fs.charge = Math.min(1, 0.55 * timeCharge + 0.45 * pullCharge);
+
+    // Crescita della dimensione apparente nella finestra recente = spinta verso la fotocamera.
+    let minRecent = Infinity;
+    for (const s of h.history) if (t - s.t <= cfg.window) minRecent = Math.min(minRecent, s.size);
+    const growth = f.palmSize / Math.max(1e-4, minRecent) - 1;
+    if (growth > cfg.growth) {
+      const strength = Math.min(1, 0.25 + 0.75 * fs.charge);
+      this.emit('push', { hand: h.id, strength, x: f.center.x, y: f.center.y });
+      fs.active = false;
+      fs.charge = 0;
+      fs.cooldownUntil = t + cfg.cooldown;
+      // dopo il colpo la mano deve ritornare in posa per ricaricare
+      h.history.length = 0;
+    }
+  }
+
+  _updateSwipe(h, t, aspect) {
+    const cfg = this.config.swipe;
+    if (t < h.swipeCooldownUntil || h.pinching || h.fist.active) return;
+    const hist = h.history;
+    if (hist.length < 3) return;
+    const last = hist[hist.length - 1];
+    let first = null;
+    let openSum = 0;
+    let n = 0;
+    for (const s of hist) {
+      if (last.t - s.t <= cfg.window) {
+        if (!first) first = s;
+        openSum += s.open;
+        n++;
+      }
+    }
+    if (!first || n < 3) return;
+    const dx = (last.x - first.x) * aspect;
+    const dy = last.y - first.y;
+    if (Math.abs(dx) > cfg.minDistance && Math.abs(dy) < Math.abs(dx) * 0.75 && openSum / n > 0.55) {
+      const speed = Math.abs(dx) / Math.max(1e-3, last.t - first.t);
+      this.emit('swipe', { hand: h.id, dir: Math.sign(dx), speed, x: last.x, y: last.y });
+      h.swipeCooldownUntil = t + cfg.cooldown;
+      h.candidateSince = t; // annulla la conferma del palmo in corso
+    }
+  }
+
+  _updateSpread(t, aspect) {
+    const cfg = this.config.spread;
+    const [a, b] = this.hands;
+    const both = a.present && b.present && a.features && b.features;
+    const open = (h) => {
+      const last = h.history[h.history.length - 1];
+      return last && last.open > 0.5;
+    };
+    if (!both || !open(a) || !open(b)) {
+      this.spreadHistory.length = 0;
+      this.spreadReady = Math.max(0, this.spreadReady - 0.1);
+      return;
+    }
+    const ca = a.features.center;
+    const cb = b.features.center;
+    const dist = Math.hypot((ca.x - cb.x) * aspect, ca.y - cb.y);
+    this.spreadHistory.push({ t, dist });
+    while (this.spreadHistory.length && t - this.spreadHistory[0].t > cfg.window) this.spreadHistory.shift();
+
+    // "Pronto": mani vicine e aperte per un attimo → anello che si riempie.
+    const closeSamples = this.spreadHistory.filter((s) => s.dist < cfg.startMax);
+    const closeSpan = closeSamples.length ? closeSamples[closeSamples.length - 1].t - closeSamples[0].t : 0;
+    this.spreadReady = Math.min(1, closeSpan / cfg.readyTime);
+
+    if (t < this.spreadCooldownUntil) return;
+    let minD = Infinity;
+    for (const s of this.spreadHistory) minD = Math.min(minD, s.dist);
+    if (minD < cfg.startMax && dist - minD > cfg.minDelta) {
+      const strength = Math.min(1, (dist - minD) / (cfg.minDelta * 2));
+      this.emit('spread', { strength, x: (ca.x + cb.x) / 2, y: (ca.y + cb.y) / 2 });
+      this.spreadCooldownUntil = t + cfg.cooldown;
+      this.spreadHistory.length = 0;
+      this.spreadReady = 0;
+    }
+  }
+
+  _pushSequence(pose, t) {
+    const seqs = this.config.sequences || [];
+    if (!seqs.length) return;
+    const buf = this.seqBuffer;
+    if (buf.length && buf[buf.length - 1].pose === pose && t - buf[buf.length - 1].t < 0.6) return;
+    buf.push({ pose, t });
+    while (buf.length && t - buf[0].t > this.config.sequenceWindow) buf.shift();
+    for (const seq of seqs) {
+      const poses = seq.poses;
+      // Quanti passi della sequenza combaciano con la coda del buffer?
+      let best = 0;
+      for (let k = Math.min(poses.length, buf.length); k > 0; k--) {
+        let ok = true;
+        for (let i = 0; i < k; i++) {
+          if (buf[buf.length - k + i].pose !== poses[i]) { ok = false; break; }
+        }
+        if (ok) { best = k; break; }
+      }
+      if (best !== (this.seqProgress.get(seq.id) || 0)) {
+        this.seqProgress.set(seq.id, best);
+        this.emit('sequence:progress', { id: seq.id, step: best, total: poses.length });
+      }
+      if (best === poses.length) {
+        this.emit('sequence', { id: seq.id });
+        this.seqProgress.set(seq.id, 0);
+        buf.length = 0;
+        return;
+      }
+    }
+  }
+
+  _loseHand(h, t) {
+    this._endPose(h, t);
+    h.present = false;
+    h.candidate = 'none';
+    h.rawPose = 'none';
+    h.holdProgress = 0;
+    h.fist.active = false;
+    h.fist.charge = 0;
+    h.history.length = 0;
+    this.emit('hand:lost', { hand: h.id });
+  }
+
+  /** Statistiche utili per la calibrazione: rapporti medi delle dita. */
+  static summarizeSamples(samples) {
+    return {
+      ext: median(samples.map((s) => (s.curl.index + s.curl.middle + s.curl.ring + s.curl.pinky) / 4)),
+      pinch: median(samples.map((s) => s.pinch)),
+      size: median(samples.map((s) => s.palmSize)),
+    };
+  }
+}

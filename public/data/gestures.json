@@ -1,0 +1,17 @@
+{
+  "_note": "Parametri del Gesture Engine. Tempi in secondi, distanze in frazioni dell'altezza dell'immagine.",
+  "holdTime": { "palm": 0.4, "fist": 0.3, "pinch": 0.3, "two": 0.35, "point": 0.35 },
+  "graceTime": 0.15,
+  "lostTime": 0.3,
+  "stillSpeed": 0.9,
+  "filter": { "minCutoff": 1.2, "beta": 8.0, "dCutoff": 1.0 },
+  "push": { "window": 0.4, "growth": 0.16, "maxChargeTime": 1.4, "pullFull": 0.2, "cooldown": 0.5 },
+  "swipe": { "window": 0.35, "minDistance": 0.22, "cooldown": 0.7 },
+  "pinch": { "throwWindow": 0.15 },
+  "spread": { "window": 0.6, "startMax": 0.35, "minDelta": 0.35, "readyTime": 0.3, "cooldown": 1.5 },
+  "sequenceWindow": 3.0,
+  "sequences": [
+    { "id": "rune_wisp", "poses": ["fist", "palm", "two"] }
+  ],
+  "detectFps": { "high": 30, "medium": 24, "low": 15 }
+}

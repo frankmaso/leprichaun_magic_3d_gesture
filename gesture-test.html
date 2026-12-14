@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Gesture Engine – prova</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b0d0c; color: #e9e2cf; font-family: Georgia, 'Times New Roman', serif; overflow: hidden; }
+    #stage { position: fixed; inset: 0; }
+    video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; transform: scaleX(-1); opacity: .35; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #panel { position: fixed; top: 12px; left: 12px; width: min(360px, 40vw); background: rgba(10,14,12,.78); border: 1px solid #5b5236; border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+    #panel h1 { font-size: 18px; margin: 0 0 8px; color: #f3d98b; letter-spacing: .04em; }
+    button { font: inherit; background: #2b3a2c; color: #f6efd9; border: 1px solid #8f7d45; border-radius: 6px; padding: 6px 10px; margin: 2px 4px 2px 0; cursor: pointer; }
+    button:hover { background: #3d553f; }
+    .row { display: flex; justify-content: space-between; gap: 8px; }
+    .muted { color: #a49c86; font-size: 12px; }
+    #log { position: fixed; right: 12px; top: 12px; width: min(320px, 35vw); max-height: 80vh; overflow: hidden; background: rgba(10,14,12,.7); border: 1px solid #3b3a2a; border-radius: 10px; padding: 8px 12px; font: 12px/1.5 ui-monospace, monospace; }
+    #log div:first-child { color: #ffe9a8; }
+    #privacy { margin-top: 8px; }
+    #calib { position: fixed; left: 50%; bottom: 8%; transform: translateX(-50%); text-align: center; font-size: 22px; text-shadow: 0 2px 8px #000; display: none; }
+    #calibbar { width: 320px; height: 6px; background: #333; border-radius: 3px; margin: 8px auto 0; overflow: hidden; }
+    #calibbar > div { height: 100%; width: 0; background: #f3d98b; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay"></canvas>
+  </div>
+  <div id="panel">
+    <h1 data-i18n="test.title">Prova dei gesti</h1>
+    <div>
+      <button id="btnCam" data-i18n="test.start">Avvia fotocamera</button>
+      <button id="btnSim" data-i18n="test.simulate">Mano simulata</button>
+      <button id="btnCal" data-i18n="menu.calibrate">Calibra</button>
+      <button id="btnLang">IT / EN</button>
+    </div>
+    <p id="privacy" class="muted" data-i18n-html="camera.body"></p>
+    <p id="simHelp" class="muted" data-i18n="test.simHelp" style="display:none"></p>
+    <div id="stats"></div>
+    <p><a href="./index.html" style="color:#f3d98b" data-i18n="test.back">Torna al gioco</a></p>
+  </div>
+  <div id="log"></div>
+  <div id="calib"><div id="calibText"></div><div class="muted" id="calibHint"></div><div id="calibbar"><div></div></div></div>
+  <script type="module" src="./src/gesture-test.js"></script>
+</body>
+</html>

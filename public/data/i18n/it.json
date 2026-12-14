@@ -1,0 +1,121 @@
+{
+  "title": "The Leprechaun Saga",
+  "subtitle": "La radura di Alf",
+  "loading": "Caricamento…",
+  "loadingStep": {
+    "data": "Leggo le pergamene…",
+    "world": "Il bosco prende forma…",
+    "audio": "Accordo l'armonica…",
+    "hands": "Preparo il riconoscimento delle mani…",
+    "ready": "Pronto"
+  },
+  "rotate": "Ruota il telefono in orizzontale",
+  "menu": {
+    "play": "Gioca con le mani",
+    "playNoCam": "Gioca senza fotocamera",
+    "calibrate": "Calibra le mani",
+    "settings": "Impostazioni",
+    "controls": "Comandi",
+    "language": "Lingua",
+    "resume": "Riprendi",
+    "quit": "Torna al menu",
+    "back": "Indietro",
+    "paused": "Pausa",
+    "gestureTest": "Pagina di prova dei gesti"
+  },
+  "camera": {
+    "title": "Usare la fotocamera?",
+    "body": "Alf lancia la magia con i gesti delle tue mani. Il riconoscimento avviene <b>interamente su questo dispositivo</b>: nessuna immagine, nessun video e nessun dato della fotocamera lascia il tuo browser o viene salvato.",
+    "distance": "Mettiti a 1–2 metri dallo schermo, con le mani ben illuminate.",
+    "allow": "Attiva la fotocamera",
+    "deny": "Gioca senza fotocamera",
+    "error": "Fotocamera non disponibile: puoi giocare con tastiera, mouse o touch.",
+    "insecure": "La fotocamera richiede una pagina HTTPS (o localhost)."
+  },
+  "calib": {
+    "title": "Calibrazione",
+    "intro": "Mettiti a 1–2 metri e alza una mano verso la fotocamera.",
+    "palm": "Mostra il PALMO aperto e tienilo fermo",
+    "fist": "Chiudi la mano a PUGNO",
+    "pinch": "Unisci pollice e indice: PIZZICO",
+    "done": "Fatto! Le tue mani sono pronte.",
+    "partial": "Calibrazione parziale: userò anche i valori predefiniti.",
+    "noHand": "Non vedo la mano",
+    "tooClose": "Troppo vicino: fai un passo indietro",
+    "tooFar": "Troppo lontano: avvicinati un po'",
+    "skip": "Salta"
+  },
+  "hud": {
+    "wave": "Ondata {n} di {total}",
+    "waveIncoming": "Le ombre si avvicinano…",
+    "waveCleared": "Ondata respinta",
+    "puzzle": "Il sentiero è sigillato",
+    "pathOpen": "Il sentiero si apre",
+    "health": "Vita",
+    "mana": "Magia",
+    "ready": "pronto",
+    "gameOver": "Alf cade nell'ombra…",
+    "retry": "Riprova",
+    "victory": "La radura è salva",
+    "continue": "Continua"
+  },
+  "spells": {
+    "shield": "Scudo di luce",
+    "bolt": "Colpo di energia",
+    "gust": "Raffica di vento",
+    "telekinesis": "Telecinesi",
+    "nova": "Esplosione",
+    "wisp": "Runa dei fuochi fatui"
+  },
+  "controlsHelp": {
+    "title": "Comandi",
+    "gestures": "Gesti",
+    "keyboard": "Tastiera e mouse",
+    "touch": "Touch",
+    "g_shield": "Palmo aperto tenuto → Scudo",
+    "g_bolt": "Pugno, tira indietro, spingi verso lo schermo → Colpo",
+    "g_gust": "Palmo che scorre di lato → Vento",
+    "g_tk": "Pizzico, trascina, apri le dita → Telecinesi",
+    "g_nova": "Due mani vicine che si allargano → Esplosione",
+    "g_rune": "Pugno → Palmo → Due dita → Runa",
+    "k_shield": "Tieni premuto Spazio o tasto destro → Scudo",
+    "k_bolt": "Tieni premuto e rilascia clic sinistro (o F) → Colpo",
+    "k_gust": "Q / E → Vento a sinistra / destra",
+    "k_tk": "Tieni premuto T sopra una roccia, muovi il mouse, rilascia → Telecinesi",
+    "k_nova": "R → Esplosione",
+    "k_rune": "1 → Runa",
+    "k_other": "D debug · P resa pittorica · Esc pausa",
+    "t_info": "Usa i pulsanti degli incantesimi; tocca un bersaglio per mirare. Per la telecinesi trascina un dito da una roccia."
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "quality": "Qualità",
+    "auto": "Automatica",
+    "high": "Alta",
+    "medium": "Media",
+    "low": "Bassa",
+    "painterly": "Resa pittorica",
+    "debug": "Modalità debug (FPS e tracciamento)",
+    "music": "Musica",
+    "sfx": "Effetti",
+    "showCamera": "Mostra anteprima fotocamera",
+    "on": "Sì",
+    "off": "No"
+  },
+  "debug": {
+    "fps": "FPS",
+    "quality": "Qualità",
+    "tracking": "Tracciamento",
+    "detect": "Rilevamenti/s",
+    "inference": "Inferenza",
+    "hands": "Mani"
+  },
+  "test": {
+    "title": "Prova dei gesti",
+    "start": "Avvia fotocamera",
+    "simulate": "Mano simulata (mouse)",
+    "simHelp": "Mano simulata: muovi il mouse; tasti 1 palmo · 2 pugno · 3 pizzico · 4 due dita · 5 indice; rotella = distanza.",
+    "events": "Eventi",
+    "back": "Torna al gioco"
+  }
+}
