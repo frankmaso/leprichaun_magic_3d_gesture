@@ -118,6 +118,14 @@ export class UI {
     this._bannerTimer = 2.6;
   }
 
+  /** Riga di guida in alto al centro (testo vuoto = nascosta). */
+  guide(text) {
+    const el = $('#guide');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('show', !!text);
+  }
+
   objectives(list) {
     $('#objectives').innerHTML = list.map((o) => `<li class="${o.done ? 'done' : ''}">${o.label}</li>`).join('');
   }

@@ -76,8 +76,8 @@
     "g_bolt": "Fist, pull back, push toward the screen → Bolt",
     "g_gust": "Palm sweeping sideways → Wind",
     "g_tk": "Pinch, drag, open fingers → Telekinesis",
-    "g_nova": "Two hands close together, then spread → Burst",
-    "g_rune": "Fist → Palm → Two fingers → Rune",
+    "g_nova": "Fist, then snap your hand open (or spread two hands apart) → Burst",
+    "g_rune": "Two fingers → Fist → Two fingers → Rune",
     "k_shield": "Hold Space or right mouse button → Shield",
     "k_bolt": "Hold and release left click (or F) → Bolt",
     "k_gust": "Q / E → Wind left / right",
@@ -127,5 +127,27 @@
     "hint": "Choose your way: click or tap a rune, or press 1–2 (←/→ and Enter)",
     "hintHand": "Hold your hand over a rune until its ring fills",
     "prompt": "Choose a path"
+  },
+  "guide": {
+    "grab": {
+      "gesture": "① Rune stones {n}/{total} — Lift a rock: point your hand at a rock with an arrow and pinch thumb and index finger",
+      "keyboard": "① Rune stones {n}/{total} — Lift a rock: put the mouse on a rock with an arrow and hold T",
+      "touch": "① Rune stones {n}/{total} — Lift a rock: put your finger on a rock with an arrow"
+    },
+    "carry": {
+      "gesture": "② Keep pinching and bring the rock to the rune stone with the arrow",
+      "keyboard": "② Keep T held and move the mouse onto the rune stone with the arrow",
+      "touch": "② Drag the rock onto the rune stone with the arrow"
+    },
+    "drop": {
+      "gesture": "③ The stone is flashing: open your fingers, the rock settles by itself",
+      "keyboard": "③ The stone is flashing: release T, the rock settles by itself",
+      "touch": "③ The stone is flashing: lift your finger, the rock settles by itself"
+    },
+    "lantern": {
+      "gesture": "④ Last step: light the lantern in the hollow tree. Aim at the arrow, make a fist and push it toward the screen (Bolt)",
+      "keyboard": "④ Last step: light the lantern in the hollow tree. Put the mouse on the arrow and click (Bolt)",
+      "touch": "④ Last step: light the lantern in the hollow tree. Tap the lantern, then the Bolt button"
+    }
   }
 }

@@ -67,7 +67,7 @@
       "name": "spells.nova",
       "rune": "nova",
       "color": [1.0, 0.55, 0.95],
-      "trigger": { "gesture": "spread", "keys": ["KeyR"], "touch": "button" },
+      "trigger": { "gestures": ["burst", "spread"], "keys": ["KeyR"], "touch": "button" },
       "cost": 45,
       "cooldown": 14,
       "radius": 11,

@@ -82,8 +82,8 @@ La radura prevede poi tre ondate di **creature d'ombra** (fumo e braci). Poi c'�
 | Colpo di energia | **pugno**, tira indietro, **spingi** verso lo schermo (più carichi, più è forte) | tieni premuto e rilascia il clic sinistro (o F) | tieni premuto e rilascia |
 | Raffica di vento | **palmo che scorre** di lato | Q / E | pulsanti ⟵ ⟶ |
 | Telecinesi | **pizzico** su una roccia, trascina, **apri le dita** per lanciare | tieni premuto T sopra una roccia, muovi il mouse, rilascia | trascina un dito partendo da una roccia |
-| Esplosione | **due mani** vicine che **si allargano** (lunga ricarica) | R | pulsante |
-| Runa dei fuochi fatui | **pugno → palmo → due dita** in sequenza | 1 | pulsante |
+| Esplosione | **pugno** tenuto un attimo, poi **apri la mano di scatto**; oppure **due mani** vicine che **si allargano** (lunga ricarica) | R | pulsante |
+| Runa dei fuochi fatui | **due dita → pugno → due dita** in sequenza | 1 | pulsante |
 
 Altri tasti: **Esc** pausa, **P** resa pittorica, **D** debug.
 
@@ -129,7 +129,7 @@ tests/       test del Gesture Engine (node --test)
 tools/       slice_creature_sheets.py: ritaglia i fogli di sprite delle creature in pose webp
 ```
 
-Il Gesture Engine non sa nulla del gioco: emette eventi puliti (`pose:start`, `push`, `swipe`, `pinch:start/move/end`, `spread`, `sequence`…). `InputManager` li traduce in **azioni** (`{spell, phase, aim, …}`), come fa con tastiera, mouse e touch.
+Il Gesture Engine non sa nulla del gioco: emette eventi puliti (`pose:start`, `push`, `swipe`, `pinch:start/move/end`, `spread`, `burst`, `sequence`…). `InputManager` li traduce in **azioni** (`{spell, phase, aim, …}`), come fa con tastiera, mouse e touch.
 
 ---
 
@@ -158,6 +158,7 @@ Gesti disponibili per `trigger.gesture`:
 - `swipe` (palmo di lato)
 - `pinch` (pizzico e trascinamento)
 - `spread` (due mani che si allargano)
+- `burst` (pugno che si apre di scatto)
 - `sequence:<id>`
 
 Valori per `trigger.touch`: `hold`, `charge`, `swipe`, `drag`, `button`.
@@ -169,7 +170,7 @@ Valori per `trigger.touch`: `hold`, `charge`, `swipe`, `drag`, `button`.
 
 Nel contesto `this.world` trovi `scene`, `alf`, `enemies`, `rocks`, `fx.glow` / `fx.smoke` (particelle), `lights.request()` (luci dinamiche), `post.shock()` (distorsione), `camera.shake()`, `audio.play()` e `findTarget(aim)` (mira assistita).
 
-**Una nuova runa (sequenza di pose):** aggiungi in `public/data/gestures.json` → `sequences` una voce come `{ "id": "rune_fuoco", "poses": ["two", "fist", "palm"] }` e collegala a un incantesimo con `"gesture": "sequence:rune_fuoco"`. Il glifo della runa si disegna in `RUNE_GLYPHS` (`src/ui/HandOverlay.js`).
+**Una nuova runa (sequenza di pose):** aggiungi in `public/data/gestures.json` → `sequences` una voce come `{ "id": "rune_fuoco", "poses": ["point", "fist", "point"] }` e collegala a un incantesimo con `"gesture": "sequence:rune_fuoco"`. Un incantesimo può avere più gesti: `"gestures": ["burst", "spread"]`. Evita il passaggio pugno → palmo nelle rune: è il gesto dell'Esplosione. Il glifo della runa si disegna in `RUNE_GLYPHS` (`src/ui/HandOverlay.js`).
 
 **Un suono nuovo:** aggiungi una funzione in `src/audio/sfx.js` (`SFX.mioSuono`) e usa `"sound": "mioSuono"`.
 

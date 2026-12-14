@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createEnemy } from '../entities/enemies/index.js';
 import { t, loc } from '../i18n/i18n.js';
+import { Beacons } from '../fx/Beacon.js';
 
 /**
  * Esegue lo "script" del livello (campo "script" nel JSON), un passo alla volta.
@@ -170,12 +171,59 @@ export class Director {
     update();
     const off = g.events.on('puzzle:changed', update);
     g.ui.banner(t('hud.puzzle'));
+    const beacons = new Beacons(g.scene);
+    let lastGuide = '';
+    const guide = (dt) => {
+      const step = this._puzzleGuide(s);
+      const text = step ? t(`guide.${step.key}.${this._inputMode()}`, step.vars) : '';
+      if (text !== lastGuide) { g.ui.guide(text); lastGuide = text; }
+      beacons.set(step?.points ?? []);
+      beacons.update(dt);
+    };
+    g.on('tick', guide);
     await this.until(() => s.requires.every(check));
+    g.off('tick', guide);
+    beacons.dispose();
+    g.ui.guide('');
     off();
     update();
     g.audio.play('plateOn');
     await this.wait(1);
     g.ui.objectives([]);
+  }
+
+  /** Come gioca la persona adesso: gesti, tastiera e mouse o touch. */
+  _inputMode() {
+    if (document.body.classList.contains('touch')) return 'touch';
+    if (this.game.tracker && !this.game.input?.mouseActive) return 'gesture';
+    return 'keyboard';
+  }
+
+  /** Il prossimo passo dell'enigma, con le frecce da mostrare. */
+  _puzzleGuide(s) {
+    const g = this.game;
+    const up = (v, h) => v.clone().setY(v.y + h);
+    const plates = s.requires.filter((r) => r.type === 'plateWeighted').map((r) => this.level.byId.get(r.target)).filter(Boolean);
+    const free = plates.filter((p) => !p.weighted);
+    const n = plates.length - free.length;
+    if (free.length) {
+      const tk = g.spells.get('telekinesis');
+      if (tk?.rock) {
+        if (tk.snapPlate) return { key: 'drop', points: [up(tk.rock.position, tk.rock.radius + 0.4)], vars: { n, total: plates.length } };
+        return { key: 'carry', points: free.map((p) => up(p.position, 1.6)), vars: { n, total: plates.length } };
+      }
+      // rocce libere (non già su una pietra), le più vicine al protagonista
+      const onPlate = (r) => plates.some((p) => p.weighted && Math.hypot(r.position.x - p.position.x, r.position.z - p.position.z) < 1.3);
+      const rocks = g.rocks.filter((r) => r.state === 'rest' && !onPlate(r))
+        .sort((a, b) => a.position.distanceToSquared(g.alf.position) - b.position.distanceToSquared(g.alf.position))
+        .slice(0, 2);
+      const pulse = 0.18 + 0.12 * Math.sin(performance.now() * 0.006);
+      for (const r of rocks) r.glow = Math.max(r.glow, pulse);
+      return { key: 'grab', points: rocks.map((r) => up(r.position, r.radius + 0.5)), vars: { n, total: plates.length } };
+    }
+    const lantern = s.requires.filter((r) => r.type === 'lanternLit').map((r) => this.level.byId.get(r.target)).find((l) => l && !l.lit);
+    if (lantern) return { key: 'lantern', points: [up(lantern.position, 0.9)], vars: {} };
+    return null;
   }
 
   async step_open(s) {

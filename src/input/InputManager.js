@@ -53,7 +53,9 @@ export class GestureInput {
     this.engine = engine;
     this.input = input;
     const defs = input.spellDefs;
-    const by = (g) => defs.filter((d) => d.trigger?.gesture === g);
+    // un incantesimo può avere più gesti: "gesture" oppure "gestures": [...]
+    const gestures = (d) => [].concat(d.trigger?.gestures ?? d.trigger?.gesture ?? []);
+    const by = (g) => defs.filter((d) => gestures(d).includes(g));
     this.charging = new Map();
     this.offs = [
       engine.on('pose:start', (e) => {
@@ -81,12 +83,19 @@ export class GestureInput {
       engine.on('spread', (e) => {
         for (const d of by('spread')) input.action({ spell: d.id, phase: 'fire', strength: e.strength, aim: { x: e.x, y: e.y }, source: 'gesture' });
       }),
+      engine.on('burst', (e) => {
+        if (this.charging.has(e.hand)) {
+          for (const d of this.pushDefs) input.action({ spell: d.id, phase: 'cancel', source: 'gesture' });
+          this.charging.delete(e.hand);
+        }
+        for (const d of by('burst')) input.action({ spell: d.id, phase: 'fire', strength: 1, aim: { x: e.x, y: e.y }, source: 'gesture' });
+      }),
       engine.on('sequence', (e) => {
         for (const d of by(`sequence:${e.id}`)) input.action({ spell: d.id, phase: 'fire', source: 'gesture' });
       }),
     ];
     this.pushDefs = by('push');
-    this.holdPoses = new Set(defs.filter((d) => d.trigger?.gesture?.startsWith('hold:')).map((d) => d.trigger.gesture.slice(5)));
+    this.holdPoses = new Set(defs.flatMap(gestures).filter((g) => g.startsWith('hold:')).map((g) => g.slice(5)));
   }
 
   /** Ogni fotogramma: carica del colpo e "preparazione" (rallenta il tempo). */

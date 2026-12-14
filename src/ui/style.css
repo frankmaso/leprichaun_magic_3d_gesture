@@ -79,6 +79,9 @@ input[type=checkbox] { width: 22px; height: 22px; accent-color: #c9a85c; }
 #banner .s { font-style: italic; color: var(--ink); opacity: .85; margin-top: 4px; text-shadow: 0 2px 8px #000; }
 #say { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); width: min(760px, 86vw); text-align: center; font-size: clamp(16px, 2vw, 22px); line-height: 1.45; font-style: italic; text-shadow: 0 2px 6px #000, 0 0 18px #000; opacity: 0; transition: opacity .8s; }
 #say.show { opacity: 1; }
+#guide { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); max-width: min(720px, 70vw); padding: 10px 18px; border-radius: 14px; background: rgba(8, 18, 12, .82); border: 1px solid rgba(217, 178, 92, .7); box-shadow: 0 0 24px rgba(0, 0, 0, .6); color: #fff3d0; font-size: clamp(15px, 1.8vw, 20px); line-height: 1.35; text-align: center; opacity: 0; transition: opacity .4s; pointer-events: none; }
+#guide.show { opacity: 1; animation: guidePulse 2.4s ease-in-out infinite; }
+@keyframes guidePulse { 50% { box-shadow: 0 0 26px rgba(217, 178, 92, .45); } }
 #objectives { position: absolute; right: max(14px, env(safe-area-inset-right)); top: 12px; list-style: none; margin: 0; padding: 0; max-width: 34vw; text-align: right; }
 #objectives li { margin: 0 0 6px; font-size: 15px; text-shadow: 0 2px 6px #000; }
 #objectives li::before { content: '◇ '; color: var(--gold); }

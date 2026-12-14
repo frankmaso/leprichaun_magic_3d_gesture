@@ -112,16 +112,33 @@ test('Due mani che si allargano → spread', () => {
   assert.equal(ev.filter((x) => x.type === 'spread').length, 1);
 });
 
-test('Sequenza di rune: pugno → palmo → due dita', () => {
-  const e = new GestureEngine({ sequences: [{ id: 'rune_test', poses: ['fist', 'palm', 'two'] }] });
+test('Sequenza di rune: due dita → pugno → due dita', () => {
+  const e = new GestureEngine({ sequences: [{ id: 'rune_test', poses: ['two', 'fist', 'two'] }] });
   const hands = (t) => {
-    const pose = t < 0.7 ? 'fist' : t < 1.4 ? 'palm' : 'two';
+    const pose = t < 0.7 ? 'two' : t < 1.4 ? 'fist' : 'two';
     return [{ pose, x: 0.5, y: 0.6, scale: 0.15 }];
   };
   const ev = run(e, 2.1, hands);
   assert.equal(ev.filter((x) => x.type === 'sequence' && x.id === 'rune_test').length, 1);
   const prog = ev.filter((x) => x.type === 'sequence:progress').map((x) => x.step);
   assert.deepEqual(prog.slice(0, 3), [1, 2, 3]);
+});
+
+test('Esplosione a una mano: pugno → mano aperta di scatto → burst, senza scudo', () => {
+  const e = new GestureEngine();
+  const hands = (t) => [{ pose: t < 0.7 ? 'fist' : 'palm', x: 0.5, y: 0.6, scale: 0.15 }];
+  const ev = run(e, 2.0, hands);
+  assert.equal(ev.filter((x) => x.type === 'burst').length, 1);
+  assert.equal(ev.filter((x) => x.type === 'push').length, 0);
+  // il palmo rimasto aperto dopo l'esplosione non deve alzare lo scudo
+  assert.equal(ev.filter((x) => x.type === 'pose:start' && x.pose === 'palm').length, 0);
+});
+
+test('Palmo aperto senza pugno prima → scudo, nessuna esplosione', () => {
+  const e = new GestureEngine();
+  const ev = run(e, 1.0, () => [{ pose: 'palm', x: 0.5, y: 0.6, scale: 0.15 }]);
+  assert.equal(ev.filter((x) => x.type === 'burst').length, 0);
+  assert.equal(ev.filter((x) => x.type === 'pose:start' && x.pose === 'palm').length, 1);
 });
 
 test('Mano persa → hand:lost e fine della posa', () => {

@@ -136,6 +136,27 @@ function runeTexture(glyphName, color = '#ffffff') {
   return tex;
 }
 
+let beamTex = null;
+/** Sfumatura verticale con striature: luminosa in basso, svanisce in alto. */
+function beamTexture() {
+  if (beamTex) return beamTex;
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 128;
+  const x = c.getContext('2d');
+  for (let i = 0; i < 64; i++) {
+    const a = 0.55 + 0.45 * Math.sin(i * 0.7) * Math.sin(i * 0.23);
+    const g = x.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.55, `rgba(255,255,255,${0.25 * a})`);
+    g.addColorStop(1, `rgba(255,255,255,${0.9 * a})`);
+    x.fillStyle = g;
+    x.fillRect(i, 0, 1, 128);
+  }
+  beamTex = new THREE.CanvasTexture(c);
+  beamTex.colorSpace = THREE.SRGBColorSpace;
+  return beamTex;
+}
+
 export class RunePlate {
   constructor(def, world) {
     this.id = def.id;
@@ -156,11 +177,22 @@ export class RunePlate {
     rune.rotation.x = -Math.PI / 2;
     rune.position.y = 0.215;
     g.add(rune);
+    // colonna di luce: si vede da lontano finché la pietra aspetta una roccia
+    this.beamMat = new THREE.MeshBasicMaterial({
+      map: beamTexture(), color: new THREE.Color(0.45, 0.85, 1.0), transparent: true, opacity: 0.5,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false,
+    });
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.95, 5, 24, 1, true), this.beamMat);
+    beam.position.y = 2.6;
+    beam.renderOrder = 5;
+    g.add(beam);
+    this.beam = beam;
     g.position.copy(this.position);
     world.scene.add(g);
     this.group = g;
     this.light = null;
     this.pulse = 0;
+    this.hover = false;
   }
 
   update(dt) {
@@ -199,6 +231,10 @@ export class RunePlate {
     this.pulse += dt;
     const target = this.weighted ? 3.5 : this.hover ? 1.6 + Math.sin(this.pulse * 10) * 0.4 : 0.25 + Math.sin(this.pulse * 2) * 0.12;
     this.runeMat.emissiveIntensity += (target - this.runeMat.emissiveIntensity) * Math.min(1, dt * 4);
+    const beamTarget = this.weighted ? 0 : this.hover ? 0.95 : 0.45 + Math.sin(this.pulse * 2.2) * 0.15;
+    this.beamMat.opacity += (beamTarget - this.beamMat.opacity) * Math.min(1, dt * 3);
+    this.beam.visible = this.beamMat.opacity > 0.01;
+    this.beam.rotation.y += dt * 0.4;
   }
 }
 

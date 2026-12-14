@@ -14,7 +14,7 @@ const engine = new GestureEngine(config, loadCalibration() || {});
 const overlay = new HandOverlay($('overlay'), engine);
 const calibration = new Calibration(engine);
 const log = [];
-const RUNE_FOR = { push: 'bolt', swipe: 'gust', spread: 'nova', sequence: 'wisp' };
+const RUNE_FOR = { push: 'bolt', swipe: 'gust', spread: 'nova', burst: 'nova', sequence: 'wisp' };
 
 engine.on('*', (type, p) => {
   if (type === 'pinch:move') return;

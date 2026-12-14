@@ -15,6 +15,7 @@ import { classifyPose, DEFAULT_CALIBRATION } from './PoseClassifier.js';
  *  swipe {hand,dir,speed,x,y}                           (palmo che scorre di lato)
  *  pinch:start / pinch:move {hand,x,y} · pinch:end {hand,x,y,vx,vy}
  *  spread {strength,x,y}                                (due mani che si allargano)
+ *  burst {hand,x,y}                                     (pugno che si apre di scatto: esplosione a una mano)
  *  sequence:progress {id,step,total} · sequence {id}    (rune: pose in fila)
  *
  * Stato leggibile ogni fotogramma (per l'interfaccia): engine.hands, engine.spreadReady, engine.stats.
@@ -31,7 +32,8 @@ export const DEFAULT_GESTURE_CONFIG = {
   push: { window: 0.4, growth: 0.16, maxChargeTime: 1.4, pullFull: 0.2, cooldown: 0.5 },
   swipe: { window: 0.35, minDistance: 0.22, cooldown: 0.7 },
   pinch: { throwWindow: 0.15 },
-  spread: { window: 0.6, startMax: 0.35, minDelta: 0.35, readyTime: 0.3, cooldown: 1.5 },
+  spread: { window: 0.9, startMax: 0.5, minDelta: 0.25, readyTime: 0.25, cooldown: 1.5, openMin: 0.35 },
+  burst: { minFist: 0.3, window: 0.4, openMin: 0.75, cooldown: 1.5 },
   sequences: [],
   sequenceWindow: 3.0,
 };
@@ -58,6 +60,8 @@ function makeHand(id) {
     history: [],              // {t,x,y,size,px,py,open}
     fist: { active: false, s0: 0, start: 0, minSize: 1, charge: 0, cooldownUntil: 0, otherSince: -1 },
     swipeCooldownUntil: 0,
+    burst: { fistSince: -1, lastFist: -1, cooldownUntil: 0, lastPush: -1 },
+    blockPose: null,          // posa da ignorare finché la mano non cambia (dopo un'esplosione)
     pinching: false,
   };
 }
@@ -77,7 +81,7 @@ export class GestureEngine extends EventBus {
     super();
     this.config = { ...DEFAULT_GESTURE_CONFIG, ...config };
     this.config.holdTime = { ...DEFAULT_GESTURE_CONFIG.holdTime, ...(config.holdTime || {}) };
-    for (const k of ['filter', 'push', 'swipe', 'pinch', 'spread']) {
+    for (const k of ['filter', 'push', 'swipe', 'pinch', 'spread', 'burst']) {
       this.config[k] = { ...DEFAULT_GESTURE_CONFIG[k], ...(config[k] || {}) };
     }
     this.calibration = { ...DEFAULT_CALIBRATION, ...calibration };
@@ -203,7 +207,10 @@ export class GestureEngine extends EventBus {
 
     const speed = this._speed(h, 0.15, aspect);
 
+    this._updateBurst(h, raw, openness, t);
+
     // --- Conferma delle pose tenute ---
+    if (h.blockPose && raw !== h.blockPose) h.blockPose = null;
     if (raw !== h.candidate) {
       h.candidate = raw;
       h.candidateSince = t;
@@ -218,7 +225,8 @@ export class GestureEngine extends EventBus {
         if (h.mismatchSince < 0) h.mismatchSince = t;
         if (t - h.mismatchSince > cfg.graceTime) this._endPose(h, t);
       }
-      if (h.candidate !== 'none' && h.holdProgress >= 1) this._startPose(h, h.candidate, t);
+      if (h.candidate === h.blockPose) h.holdProgress = 0;
+      else if (h.candidate !== 'none' && h.holdProgress >= 1) this._startPose(h, h.candidate, t);
     } else {
       h.mismatchSince = -1;
       h.holdProgress = h.pose === 'none' ? 0 : 1;
@@ -322,9 +330,39 @@ export class GestureEngine extends EventBus {
       fs.active = false;
       fs.charge = 0;
       fs.cooldownUntil = t + cfg.cooldown;
+      h.burst.lastPush = t;
       // dopo il colpo la mano deve ritornare in posa per ricaricare
       h.history.length = 0;
     }
+  }
+
+  /**
+   * Esplosione a una mano: pugno tenuto un attimo, poi la mano si apre di scatto.
+   * Dopo il gesto il palmo aperto non attiva lo scudo finché la mano non cambia posa.
+   */
+  _updateBurst(h, raw, openness, t) {
+    const cfg = this.config.burst;
+    const b = h.burst;
+    if (raw === 'fist') {
+      if (b.fistSince < 0) b.fistSince = t;
+      b.lastFist = t;
+      return;
+    }
+    const held = b.fistSince >= 0 && b.lastFist - b.fistSince >= cfg.minFist;
+    const recent = t - b.lastFist <= cfg.window;
+    if (held && recent && openness >= cfg.openMin && t >= b.cooldownUntil && t - b.lastPush > 0.5) {
+      const f = h.features;
+      // il pugno non deve più caricare il colpo
+      h.fist.active = false;
+      h.fist.charge = 0;
+      b.cooldownUntil = t + cfg.cooldown;
+      b.fistSince = -1;
+      h.blockPose = 'palm';
+      if (h.pose === 'fist') this._endPose(h, t);
+      this.emit('burst', { hand: h.id, x: f.center.x, y: f.center.y });
+      return;
+    }
+    if (!recent && raw !== 'none') b.fistSince = -1;
   }
 
   _updateSwipe(h, t, aspect) {
@@ -360,7 +398,7 @@ export class GestureEngine extends EventBus {
     const both = a.present && b.present && a.features && b.features;
     const open = (h) => {
       const last = h.history[h.history.length - 1];
-      return last && last.open > 0.5;
+      return last && last.open > (cfg.openMin ?? 0.5);
     };
     if (!both || !open(a) || !open(b)) {
       this.spreadHistory.length = 0;
