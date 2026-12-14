@@ -46,6 +46,8 @@ Altri comandi:
 - `?level=clearing`: carica un livello specifico.
 - `?dev`: espone gli strumenti per i test automatici con la mano simulata, tra cui `__dev.spawnEnemy('banshee', 8, 0)` (chiave, distanza, angolo) per far comparire una creatura.
 - `?hero=alf`: sceglie il protagonista da `characters.json` (`wis` sprite, `alf` procedurale).
+- `?hands=2`: riconosce due mani (più lento; serve solo per l'Esplosione a due mani).
+- `?delegate=cpu` / `?delegate=gpu`: forza dove gira il riconoscimento della mano (altrimenti lo sceglie da solo misurando).
 - `?noworker`: riconoscimento della mano sul thread principale invece che nel Web Worker.
 - Tasto **D**: pannello di debug con FPS, qualità, draw call, rilevamenti/s, inferenza, qualità del tracciamento e stato delle mani.
 
@@ -82,7 +84,7 @@ La radura prevede poi tre ondate di **creature d'ombra** (fumo e braci). Poi c'�
 | Colpo di energia | **pugno**, tira indietro, **spingi** verso lo schermo (più carichi, più è forte) | tieni premuto e rilascia il clic sinistro (o F) | tieni premuto e rilascia |
 | Raffica di vento | **palmo che scorre** di lato | Q / E | pulsanti ⟵ ⟶ |
 | Telecinesi | **indice teso = puntatore**: tienilo su una roccia finché il cerchio si riempie per prenderla, sulla pietra runica per appoggiarla; **mano aperta** per lasciarla o lanciarla | tieni premuto T sopra una roccia, muovi il mouse, rilascia | trascina un dito partendo da una roccia |
-| Esplosione | **pugno** tenuto un attimo, poi **apri la mano di scatto**; oppure **due mani** vicine che **si allargano** (lunga ricarica) | R | pulsante |
+| Esplosione | **pugno** tenuto un attimo, poi **apri la mano di scatto**; con `?hands=2` anche **due mani** vicine che **si allargano** (lunga ricarica) | R | pulsante |
 | Runa dei fuochi fatui | **due dita → pugno → due dita** in sequenza | 1 | pulsante |
 
 Altri tasti: **Esc** pausa, **P** resa pittorica, **D** debug.

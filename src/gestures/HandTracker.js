@@ -28,6 +28,9 @@ export class HandTracker {
     this._lastVideoTime = -1;
     this._lastDetect = 0;
     this.delegate = 'GPU';
+    // Una mano sola: con due, quando se ne vede una MediaPipe rifà a ogni fotogramma
+    // la ricerca completa della seconda (molto più lento). ?hands=2 per averne due.
+    this.numHands = Number(new URLSearchParams(location.search).get('hands')) === 2 ? 2 : 1;
   }
 
   /** Carica il modello. onProgress riceve 0..1 (approssimato). */
@@ -54,7 +57,7 @@ export class HandTracker {
     if (this.useWorker) {
       try {
         this._model = model;
-        await this._initWorker(model, HandTracker.preferredDelegate());
+        await this._initWorker(model, this.preferredDelegate());
         onProgress(1);
         return;
       } catch (err) {
@@ -68,7 +71,7 @@ export class HandTracker {
     const options = (delegate) => ({
       baseOptions: { modelAssetBuffer: model, delegate },
       runningMode: 'VIDEO',
-      numHands: 2,
+      numHands: this.numHands,
       minHandDetectionConfidence: 0.5,
       minHandPresenceConfidence: 0.5,
       minTrackingConfidence: 0.5,
@@ -109,7 +112,7 @@ export class HandTracker {
       };
       const wasm = new URL(`${this.basePath}mediapipe/wasm`, location.href).href;
       const buf = model.slice().buffer; // copia: l'originale resta per un eventuale ripiego
-      w.postMessage({ type: 'init', model: buf, wasm, numHands: 2, delegate }, [buf]);
+      w.postMessage({ type: 'init', model: buf, wasm, numHands: this.numHands, delegate }, [buf]);
     });
   }
 
@@ -133,10 +136,10 @@ export class HandTracker {
   }
 
   /** Delegato scelto: ?delegate=cpu|gpu nell'indirizzo, oppure quello risultato più veloce l'ultima volta. */
-  static preferredDelegate() {
+  preferredDelegate() {
     const q = new URLSearchParams(location.search).get('delegate');
     if (q) return q.toUpperCase() === 'CPU' ? 'CPU' : 'GPU';
-    try { return localStorage.getItem('lms.handDelegate') || 'GPU'; } catch { return 'GPU'; }
+    try { return localStorage.getItem(`lms.handDelegate${this.numHands ?? ''}`) || 'GPU'; } catch { return 'GPU'; }
   }
 
   _onWorkerMessage(m) {
@@ -183,7 +186,7 @@ export class HandTracker {
     }
     // scelto: il più veloce fra quelli provati
     const best = Object.entries(b.tried).sort((x, y) => x[1] - y[1])[0][0];
-    try { localStorage.setItem('lms.handDelegate', best); } catch { /* niente */ }
+    try { localStorage.setItem(`lms.handDelegate${this.numHands}`, best); } catch { /* niente */ }
     b.done = true;
     if (best !== this._wDelegate) this._restartWorker(best);
     console.info('[HandTracker] inferenza (ms):', b.tried, '→', best);
@@ -236,7 +239,11 @@ export class HandTracker {
         this._lastVideoTime = v.currentTime;
         this._lastDetect = now;
         this._busy = true;
-        createImageBitmap(v)
+        // immagine ridotta a 480 px di larghezza: meno lavoro, la precisione resta buona
+        const vw = v.videoWidth || 640;
+        const vh = v.videoHeight || 480;
+        const opts = vw > 480 ? { resizeWidth: 480, resizeHeight: Math.round(480 * vh / vw), resizeQuality: 'low' } : undefined;
+        createImageBitmap(v, opts)
           .then((bitmap) => {
             if (!this.worker) return bitmap.close();
             this.worker.postMessage({ type: 'frame', bitmap, t: now }, [bitmap]);
