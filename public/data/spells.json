@@ -55,7 +55,7 @@
       "cost": 6,
       "manaPerSecond": 3,
       "cooldown": 0.4,
-      "grabRadius": 0.16,
+      "grabRadius": 0.22,
       "holdDistance": [4, 14],
       "throwSpeed": 26,
       "damage": 35,

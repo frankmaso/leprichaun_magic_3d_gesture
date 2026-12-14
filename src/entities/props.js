@@ -166,7 +166,26 @@ export class RunePlate {
   update(dt) {
     const w = this.world;
     const was = this.weighted;
-    this.weighted = w.rocks.some((r) => r.state === 'rest' && Math.hypot(r.position.x - this.position.x, r.position.z - this.position.z) < 1.2);
+    const near = (r) => Math.hypot(r.position.x - this.position.x, r.position.z - this.position.z);
+    // aiuto: la roccia ferma più vicina (entro 3 m, lasciata o lanciata male)
+    // scivola fino al centro della pietra
+    let r = null;
+    let rd = 3.0;
+    for (const x of w.rocks) {
+      if (x.state !== 'rest') continue;
+      const d = near(x);
+      const taken = w.level.plates.some((p) => p !== this && p.weighted && Math.hypot(x.position.x - p.position.x, x.position.z - p.position.z) < 1.3);
+      if (d < rd && !taken) { rd = d; r = x; }
+    }
+    if (r && rd > 0.25) {
+      const k = Math.min(1, dt * 3);
+      r.position.x += (this.position.x - r.position.x) * k;
+      r.position.z += (this.position.z - r.position.z) * k;
+      r.position.y = w.terrain.heightAt(r.position.x, r.position.z) + r.radius * 0.6;
+      r.mesh.position.copy(r.position);
+      r.glow = Math.max(r.glow, 0.6);
+    }
+    this.weighted = w.rocks.some((x) => x.state === 'rest' && near(x) < 1.3);
     if (this.weighted && !was) {
       w.audio?.play('plateOn', { pos: this.position });
       this.light = w.lights.request({ pos: this.position.clone().add(new THREE.Vector3(0, 0.6, 0)), color: [0.4, 0.8, 1], intensity: 8, distance: 6, life: Infinity, fade: false });
@@ -178,7 +197,7 @@ export class RunePlate {
       w.events.emit('puzzle:changed', { id: this.id });
     }
     this.pulse += dt;
-    const target = this.weighted ? 3.5 : 0.25 + Math.sin(this.pulse * 2) * 0.12;
+    const target = this.weighted ? 3.5 : this.hover ? 1.6 + Math.sin(this.pulse * 10) * 0.4 : 0.25 + Math.sin(this.pulse * 2) * 0.12;
     this.runeMat.emissiveIntensity += (target - this.runeMat.emissiveIntensity) * Math.min(1, dt * 4);
   }
 }

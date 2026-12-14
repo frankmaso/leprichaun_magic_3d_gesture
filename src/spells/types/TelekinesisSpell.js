@@ -47,16 +47,21 @@ export class TelekinesisSpell extends BaseSpell {
     if (!aim) return;
     const w = this.world;
     const ray = w.screenRay(aim);
-    // 1) calamita: se il dito punta vicino a una pietra runica libera, la roccia ci va sopra
+    // 1) calamita: se il dito punta vicino a una pietra runica libera
+    //    (o la roccia ci è già sopra), la roccia ci si aggancia
     let snapped = null;
+    let bestD = Infinity;
     for (const plate of w.level.plates) {
       if (plate.weighted) continue;
       const toP = plate.position.clone().sub(ray.origin);
       const along = toP.dot(ray.direction);
       if (along <= 0) continue;
       const dist = toP.sub(ray.direction.clone().multiplyScalar(along)).length();
-      if (dist < 1.8 + along * 0.04) { snapped = plate; break; }
+      const near = Math.hypot(this.rock.position.x - plate.position.x, this.rock.position.z - plate.position.z);
+      const d = Math.min(dist, near * 0.8);
+      if (d < 3.2 + along * 0.08 && d < bestD) { bestD = d; snapped = plate; }
     }
+    for (const plate of w.level.plates) plate.hover = plate === snapped;
     if (snapped) {
       this.targetPos.copy(snapped.position).add(new THREE.Vector3(0, this.rock.radius + 0.9, 0));
       this.snapPlate = snapped;
@@ -89,8 +94,10 @@ export class TelekinesisSpell extends BaseSpell {
     this.loop = null;
     this.alf.aimArm(null);
     this.startCooldown();
+    for (const plate of w.level.plates) plate.hover = false;
     const speed = Math.hypot(vel.x, vel.y);
-    if (speed < 0.6) {
+    // sopra una pietra runica basta non fare un lancio deciso: la roccia si appoggia
+    if (speed < (this.snapPlate ? 2.5 : 0.6)) {
       if (this.snapPlate) rock.position.x = this.snapPlate.position.x, rock.position.z = this.snapPlate.position.z;
       rock.drop();
       return;
