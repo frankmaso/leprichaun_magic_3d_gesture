@@ -373,6 +373,13 @@ export class Game extends EventBus {
     const realDt = Math.min(0.1, (nowMs - this._last) / 1000);
     this._last = nowMs;
     this.qualityMgr.update(realDt);
+    // riconoscimento della mano: se il gioco fatica, meno rilevamenti al secondo
+    if (this.tracker) {
+      const base = this.quality.detectFps;
+      const fps = this.qualityMgr.fps;
+      if (fps < 40) this.tracker.maxFps = Math.min(base, 15);
+      else if (fps > 52) this.tracker.maxFps = base;
+    }
 
     // ingressi (anche in pausa, per la sovraimpressione)
     this.gestureInput?.update();
@@ -380,8 +387,12 @@ export class Game extends EventBus {
     this.touch.update();
 
     // il tempo rallenta mentre si prepara un incantesimo
-    const preparing = this.state === 'playing' && !this.choice.choosing && (this.input.preparing || this.spells?.preparing);
-    this.timeScale = damp(this.timeScale, preparing ? 0.35 : 1, 8, realDt);
+    // solo in combattimento e al massimo per 2 secondi di fila, poi il tempo torna normale
+    const fighting = this.enemies?.some((e) => e.alive && e.targetable);
+    const wants = this.state === 'playing' && !this.choice.choosing && fighting && (this.input.preparing || this.spells?.preparing);
+    this.slowFor = wants ? (this.slowFor ?? 0) + realDt : 0;
+    const preparing = wants && this.slowFor < 2;
+    this.timeScale = damp(this.timeScale, preparing ? 0.5 : 1, 8, realDt);
     const dt = this.paused ? 0 : realDt * this.timeScale;
     this.ui.setSlowMo(preparing && !this.paused);
 

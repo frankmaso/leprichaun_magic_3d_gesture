@@ -120,8 +120,8 @@ export class GestureInput {
         this.charging.delete(h.id);
         for (const d of this.pushDefs) input.action({ spell: d.id, phase: 'cancel', source: 'gesture' });
       }
-      if (h.candidate !== h.pose && h.holdProgress > 0.05 && h.holdProgress < 1 && (this.holdPoses.has(h.candidate) || h.candidate === 'fist' || h.candidate === 'pinch')) preparing = true;
-      if (h.pinching) preparing = true;
+      // niente rallentatore per pose incerte o per il puntatore: la mano resta spesso
+      // inquadrata (PC, TV) e il gioco sembrerebbe sempre lento
     }
     if (this.engine.spreadReady > 0.1) preparing = true;
     input.setPreparing('gesture', preparing);
