@@ -94,8 +94,8 @@ export class LiftableRock {
             const d = e.center().distanceTo(this.position);
             if (d < e.radius + this.radius + 0.2 && speed > 3) {
               this.hitSet.add(e);
-              e.damage(w.spells.def('telekinesis')?.damage ?? 30 * Math.min(1, speed / 15), this.position);
-              e.push(this.velocity.clone().setY(0).multiplyScalar(0.6 * this.mass));
+              e.damage(w.spells.def('telekinesis')?.damage ?? 30 * Math.min(1, speed / 15), this.position, 'rock');
+              e.push(this.velocity.clone().setY(0).multiplyScalar(0.6 * this.mass), 'rock');
               this.velocity.multiplyScalar(0.35);
               w.camera.shake(0.2);
               w.audio?.play('rockImpact', { pos: this.position, volume: 1 });

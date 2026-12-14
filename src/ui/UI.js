@@ -95,9 +95,17 @@ export class UI {
     this.overlay.flashRune(rune, x, y, `rgb(${c[0]},${c[1]},${c[2]})`);
   }
 
-  say(text, time = 4) {
+  /** Testo narrato; con portrait (url) diventa una battuta con ritratto. */
+  say(text, time = 4, portrait = null) {
     const el = $('#say');
     el.textContent = text;
+    el.classList.toggle('speaker', !!portrait);
+    if (portrait) {
+      const img = document.createElement('img');
+      img.src = portrait;
+      img.alt = '';
+      el.prepend(img);
+    }
     el.classList.add('show');
     this._sayTimer = time;
   }

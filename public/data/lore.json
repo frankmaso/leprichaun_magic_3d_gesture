@@ -1,11 +1,11 @@
 {
-  "_note": "Testi del racconto (SEGNAPOSTO): sostituiscili con quelli di The Leprechaun Saga. Ogni voce ha 'it' ed 'en'.",
+  "_note": "Testi del racconto (SEGNAPOSTO): sostituiscili con quelli di The Leprechaun Saga. Ogni voce ha 'it' ed 'en'. {hero} diventa il nome del protagonista (characters.json).",
   "hero": {
-    "name": "Alf"
+    "name": "{hero}"
   },
   "intro": {
-    "it": "Il sole muore dietro le querce antiche. Alf stringe la lanterna: le ombre sono tornate nella radura.",
-    "en": "The sun dies behind the ancient oaks. Alf grips his lantern: the shadows have returned to the clearing."
+    "it": "Il sole muore dietro le querce antiche. {hero} stringe il bastone: le ombre sono tornate nella radura.",
+    "en": "The sun dies behind the ancient oaks. {hero} grips the staff: the shadows have returned to the clearing."
   },
   "lines": {
     "crossStream": {
@@ -29,8 +29,8 @@
       "en": "The runes kindle. The seal dissolves like mist at dawn."
     },
     "hilltop": {
-      "it": "Dalla collina, Alf vede il bosco stendersi all'infinito. Il viaggio è appena cominciato.",
-      "en": "From the hill, Alf sees the forest stretch without end. The journey has only begun."
+      "it": "Dalla collina, {hero} vede il bosco stendersi all'infinito. Il viaggio è appena cominciato.",
+      "en": "From the hill, {hero} sees the forest stretch without end. The journey has only begun."
     },
     "forkChoice": {
       "it": "Due sentieri si separano tra le felci.",
@@ -53,12 +53,16 @@
       "en": "Shadows guard the tree!"
     },
     "streamLore": {
-      "it": "Alf beve dall'acqua argentata. Il ruscello ricorda i vecchi incantesimi e gli rende le forze.",
-      "en": "Alf drinks the silver water. The stream remembers the old spells and restores his strength."
+      "it": "{hero} beve dall'acqua argentata. Il ruscello ricorda i vecchi incantesimi e rende le forze.",
+      "en": "{hero} drinks the silver water. The stream remembers the old spells and restores strength."
     },
     "streamBlessing": {
       "it": "Benedizione del ruscello",
       "en": "Blessing of the stream"
+    },
+    "heroIntro": {
+      "it": "I sussurri del bosco tacciono. Brutto segno.",
+      "en": "The forest's whispers have gone quiet. A bad sign."
     }
   }
 }

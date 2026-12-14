@@ -61,7 +61,7 @@ export class WispsSpell extends BaseSpell {
       }
       const hit = s.target && s.target.targetable && s.target.center().distanceTo(s.pos) < s.target.radius + 0.3;
       if (hit) {
-        s.target.damage(this.def.damage, s.pos);
+        s.target.damage(this.def.damage, s.pos, 'wisp');
         w.fx.glow.burst(20, () => ({ pos: s.pos.clone(), vel: BaseSpell.rnd(3), life: 0.6, size: 0.1, sizeEnd: 0, color: this.hdr(3), drag: 2 }));
         w.lights.request({ pos: s.pos.clone(), color: this.def.color, intensity: 30, distance: 8, life: 0.3 });
       }

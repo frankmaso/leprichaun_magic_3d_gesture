@@ -85,7 +85,7 @@ export class BoltSpell extends BaseSpell {
       const dist = e.center().distanceTo(pos);
       if (e === hitEnemy || dist < splash + e.radius) {
         const k = e === hitEnemy ? 1 : Math.max(0.3, 1 - dist / (splash + e.radius));
-        e.damage(dmg * k, pos);
+        e.damage(dmg * k, pos, e === hitEnemy ? 'bolt' : 'splash');
         e.push(e.position.clone().sub(pos).setY(0).normalize().multiplyScalar(d.knockback * (0.5 + s) * k));
       }
     }

@@ -11,6 +11,9 @@ import { wind } from '../world/Wind.js';
 import { Level } from '../world/Level.js';
 import { Director } from '../world/Director.js';
 import { Alf } from '../entities/Alf.js';
+import { SpriteHero } from '../entities/SpriteHero.js';
+import { preloadCreatureSprites } from '../entities/enemies/CreatureSprite.js';
+import { setHeroName } from '../i18n/i18n.js';
 import { updateShadowShared } from '../entities/enemies/ShadowCreature.js';
 import { ThirdPersonCamera } from '../camera/ThirdPersonCamera.js';
 import { SpellSystem } from '../spells/SpellSystem.js';
@@ -43,6 +46,7 @@ export class Game extends EventBus {
     this.audio = audio;
     this.data = data;
     this.events = new EventBus();
+    this.base = base;
     this.assets = new AssetLoader(base);
     this.paused = true;
     this.state = 'menu';
@@ -136,7 +140,15 @@ export class Game extends EventBus {
   async loadLevel(id, onProgress) {
     const def = await this.assets.json(`data/levels/${id}.json`);
     this.levelDef = def;
-    this.alf = new Alf(null);
+    // eroe: characters.json → "player" (o ?hero=alf nell'indirizzo, o "hero.character" nel livello)
+    const chars = this.data.characters;
+    const heroId = new URLSearchParams(location.search).get('hero') || def.hero?.character || chars.player;
+    this.heroDef = chars.characters[heroId] ?? chars.characters[chars.player];
+    this.alf = this.heroDef?.type === 'sprite' ? new SpriteHero(null) : new Alf(null);
+    setHeroName(this.heroDef?.name ?? 'Alf');
+    if (this.alf.load) await this.alf.load(this.heroDef, this.base, this.renderer, this.sprites.soft);
+    this.alf.camera = this.camera3;
+    await preloadCreatureSprites(this.data.enemies.enemies, this.base, this.renderer);
     this.level = new Level(def, this);
     this.rocks = this.level.rocks;
     await this.level.build(onProgress);

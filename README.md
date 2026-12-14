@@ -1,6 +1,6 @@
-# The Leprechaun Saga: la radura di Alf
+# Leprechaun Saga - Lancio del Magic
 
-Prima "fetta verticale" giocabile di un gioco web 3D tratto dal racconto fantasy **The Leprechaun Saga**. Il protagonista è il lepricauno **Alf** e la magia si lancia **con i gesti delle mani** davanti alla webcam.
+Prima "fetta verticale" giocabile di un gioco web 3D tratto dal racconto fantasy **The Leprechaun Saga**. Il protagonista è il lepricauno **Wis** (sprite disegnati, configurabile in `public/data/characters.json`) e la magia si lancia **con i gesti delle mani** davanti alla webcam.
 
 - Three.js con materiali PBR, ombre morbide, nebbia, tone mapping ACES, bloom, vignettatura e grana. La resa pittorica si attiva e disattiva con il tasto **P**.
 - MediaPipe Hand Landmarker riconosce fino a 2 mani **interamente nel browser**: nessuna immagine esce dal dispositivo.
@@ -44,7 +44,9 @@ Altri comandi:
 
 - `?step=waves`: parte direttamente da un passo dello script del livello (`waves`, `puzzle`, oppure un numero).
 - `?level=clearing`: carica un livello specifico.
-- `?dev`: espone gli strumenti per i test automatici con la mano simulata.
+- `?dev`: espone gli strumenti per i test automatici con la mano simulata, tra cui `__dev.spawnEnemy('banshee', 8, 0)` (chiave, distanza, angolo) per far comparire una creatura.
+- `?hero=alf`: sceglie il protagonista da `characters.json` (`wis` sprite, `alf` procedurale).
+- `?noworker`: riconoscimento della mano sul thread principale invece che nel Web Worker.
 - Tasto **D**: pannello di debug con FPS, qualità, draw call, rilevamenti/s, inferenza, qualità del tracciamento e stato delle mani.
 
 ---
@@ -64,7 +66,7 @@ Il gioco usa percorsi relativi (`base: './'` in `vite.config.js`), quindi funzio
 
 ## 3. Come si gioca
 
-Alf avanza da solo da un punto all'altro: le mani servono solo per la magia.
+Il protagonista avanza da solo da un punto all'altro: le mani servono solo per la magia.
 Ai **bivi** compaiono a terra due o tre rune luminose, una per strada. Per scegliere:
 - **mano**: tienila sopra una runa finché l'anello si riempie (circa 1 s);
 - **mouse**: clicca la runa (o tienici sopra il puntatore);
@@ -102,25 +104,29 @@ Altri tasti: **Esc** pausa, **P** resa pittorica, **D** debug.
 public/
   data/
     spells.json        incantesimi: tipo, colori, costi, ricariche, gesti/tasti/touch
-    enemies.json       nemici: vita, velocità, dimensioni, danni
+    enemies.json       nemici: vita, velocità, resistenze, sprite, deformazione, animazione, particelle
+    characters.json    protagonisti: viste dello sprite, punto di lancio, ritratti
     gestures.json      parametri del Gesture Engine e sequenze delle rune
     lore.json          testi del racconto (IT/EN) → da sostituire con i tuoi
     quality.json       preset Alto/Medio/Basso e soglie della qualità automatica
     levels/clearing.json   il livello: terreno, atmosfera, oggetti, percorso, script, musica
     i18n/it.json, en.json  testi dell'interfaccia
+  assets/characters/   sprite del protagonista (viste fronte/retro/profili, ritratti)
+  assets/creatures/    pose disegnate delle creature (idle/attack/weak, webp)
   mediapipe/           modello della mano + WASM (in locale, niente CDN)
 src/
   core/      Game (ciclo, mira assistita, slow-motion), QualityManager, AssetLoader, EventBus, math
   gestures/  GestureEngine, HandTracker (MediaPipe), OneEuroFilter, PoseClassifier, Calibration, mano simulata
   input/     InputManager: gesti, tastiera/mouse e touch → stesse "azioni"
   spells/    SpellSystem + types/ (Shield, Bolt, Gust, Telekinesis, Nova, Wisps)
-  entities/  Alf, nemici (enemies/), oggetti interattivi (props.js)
+  entities/  Alf (procedurale), SpriteHero (Wis), nemici (enemies/: Creature, CreatureSprite, ombre, Rovospino, Banshee, Sciame, Golem di torba), props.js
   world/     Level (da JSON), Director (script), Terrain, Atmosphere, Vegetation, Water, Wind, texture procedurali
-  fx/        particelle, luci dinamiche, post-processing (bloom, shockwave, resa pittorica)
+  fx/        particelle, deformazione degli sprite (spriteDeform.js), luci dinamiche, post-processing (bloom, shockwave, resa pittorica)
   camera/    camera in terza persona sopra la spalla
   audio/     Web Audio: tema d'armonica generativo + effetti sintetizzati
   ui/        interfaccia, sovraimpressione della mano, stili
 tests/       test del Gesture Engine (node --test)
+tools/       slice_creature_sheets.py: ritaglia i fogli di sprite delle creature in pose webp
 ```
 
 Il Gesture Engine non sa nulla del gioco: emette eventi puliti (`pose:start`, `push`, `swipe`, `pinch:start/move/end`, `spread`, `sequence`…). `InputManager` li traduce in **azioni** (`{spell, phase, aim, …}`), come fa con tastiera, mouse e touch.
@@ -185,7 +191,23 @@ Nel contesto `this.world` trovi `scene`, `alf`, `enemies`, `rocks`, `fx.glow` / 
 
 Poi usala nelle ondate del livello: `{ "enemy": "shade_fast", "count": 4, ... }`.
 
-**Comportamento nuovo:** crea una classe con la stessa interfaccia di `ShadowCreature` (`update`, `damage`, `push`, `center`, `alive`, `targetable`, `radius`, `position`) e registrala in `src/entities/enemies/index.js`.
+**Comportamento nuovo:** estendi `Creature` (`src/entities/enemies/Creature.js`) e registra la classe in `src/entities/enemies/index.js`. `Creature` gestisce già vita, resistenze per tipo di danno (`resist`: `bolt`, `splash`, `gust`, `nova`, `wisp`, `rock`, `shield`, `reflect`), finestre di vulnerabilità (`weakMult`), il suggerimento al primo incontro (`hint`) e lo sprite.
+
+**Sprite disegnati:** aggiungi alla voce un blocco `sprite`:
+
+```json
+"sprite": {
+  "poses": { "idle":   { "image": "assets/creatures/x_idle.webp", "size": [466, 587], "foot": 579, "scale": 1 },
+             "attack": { ... }, "weak": { ... } },
+  "height": 2.7, "selfLight": 0.16, "center": 0.55, "lightScale": 0.25,
+  "unlit": false, "translucent": false,
+  "deform": { "sway": 0.05, "flutter": 0.015, "ripple": 0, "pulse": 0, "swirl": 0, "speed": 0.9 },
+  "anim":   { "breathe": 0.01, "sway": 0.008, "bob": 0.05, "rock": 0.035, "stepRate": 3.5, "lean": 1, "lunge": 1 },
+  "particles": [ { "type": "leaf", "rate": 1.2, "color": [0.22, 0.2, 0.08], "band": [0.5, 0.95], "agitation": 4 } ]
+}
+```
+
+Le pose passano l'una nell'altra con una dissolvenza; `deform` muove i vertici dello sprite (ondeggiamento, svolazzo, increspature, pulsazione, vortice), `anim` dà peso (respiro, passo con dondolio, inclinazione in anticipo dell'attacco e slancio nel colpo) e `particles` aggiunge particelle legate al corpo (`type`): foglie (`leaf`), gocce (`drip`), foschia (`mist`) o scintille (`spark`). Per ricavare le pose da un foglio di sprite: `python3 tools/slice_creature_sheets.py`.
 
 ---
 
@@ -193,12 +215,12 @@ Poi usala nelle ondate del livello: `{ "enemy": "shade_fast", "count": 4, ... }`
 
 1. Copia `public/data/levels/clearing.json` in `public/data/levels/<nuovo>.json` e cambia `id`.
 2. Modifica:
-   - `terrain`: dimensione, rumore, colline, ruscello, sentiero (coordinate in metri; Alf parte a sud e guarda a nord)
+   - `terrain`: dimensione, rumore, colline, ruscello, sentiero (coordinate in metri; il protagonista parte a sud e guarda a nord)
    - `atmosphere`: cielo, nebbia, sole, lucciole; `hdri` per un HDRI vero
    - `vegetation`: numero di alberi, erba, felci
    - `props`: oggetti di scena (`tree`, `hollowTree`, `boulder`, `log`, `sealGate`, `model` per un glTF)
    - `interactives`: `rock`, `runePlate`, `lantern`
-   - `waypoints`: i punti in cui si ferma Alf, ciascuno con `look`, il punto verso cui guarda la camera
+   - `waypoints`: i punti in cui si ferma il protagonista, ciascuno con `look`, il punto verso cui guarda la camera
    - `script`: la sequenza degli eventi
    - `music`: tempo, tonalità e modo del tema d'armonica
 3. Collega i livelli: nel livello precedente imposta `"next": "<nuovo>"`. Alla vittoria compare **Continua**. Puoi anche aprire direttamente `?level=<nuovo>`.
@@ -227,7 +249,8 @@ Per un passo nuovo aggiungi un metodo `step_<nome>` in `src/world/Director.js`. 
 ## 8. Lore, modelli e risorse CC0
 
 - **Testi del racconto**: sono tutti in `public/data/lore.json`, in italiano e inglese. Sono segnaposto da sostituire con quelli di *The Leprechaun Saga*.
-- **Alf con un modello vero**: nel livello aggiungi `"hero": { "model": "assets/models/alf.glb", "scale": 1 }`. Il segnaposto procedurale viene nascosto e, se il glTF contiene animazioni, parte la prima.
+- **Protagonista a sprite**: in `public/data/characters.json` ogni personaggio ha le viste (`front`, `back`, `side_left`, `side_right` con il loro angolo), il pivot dei piedi, il punto da cui parte la magia e i ritratti per i dialoghi. La normal map viene calcolata dallo sprite. Nei testi `{hero}` diventa il nome del protagonista.
+- **Protagonista con un modello vero**: nel livello aggiungi `"hero": { "model": "assets/models/alf.glb", "scale": 1 }`. Il segnaposto procedurale viene nascosto e, se il glTF contiene animazioni, parte la prima.
 - **Modelli glTF compressi** (Draco, KTX2, Meshopt) sono supportati. Mettili in `public/assets/models/` e usali con `{ "type": "model", "url": "assets/models/x.glb", "x": 0, "z": 0 }`. Per comprimere: `npx @gltf-transform/cli optimize in.glb out.glb --compress draco --texture-compress webp`.
 - **HDRI** (es. da [Poly Haven](https://polyhaven.com/hdris), CC0): mettilo in `public/assets/hdri/` e scrivi `"hdri": "assets/hdri/forest_dusk_1k.hdr"` in `atmosphere`. Sostituisce cielo e illuminazione procedurali.
 - **Texture**: oggi terreno, corteccia, roccia, foglie e acqua sono generate dal codice (`src/world/ProcTextures.js`), quindi non c'è alcun file esterno. Per usare texture CC0 vere, sostituisci le funzioni corrispondenti con un `TextureLoader`.
@@ -247,4 +270,5 @@ Il riconoscimento della mano avviene **solo nel browser** (MediaPipe in WebAssem
 ## 11. Licenze e crediti
 
 - [three.js](https://threejs.org) (MIT), [postprocessing](https://github.com/pmndrs/postprocessing) (Zlib), [MediaPipe Tasks Vision](https://developers.google.com/mediapipe) e modello Hand Landmarker (Apache 2.0), [Vite](https://vitejs.dev) (MIT).
-- Grafica, texture, musica ed effetti sonori sono generati dal codice di questo progetto.
+- Sprite di Wis e delle creature: dai pacchetti grafici dell'autore del progetto.
+- Ambiente, texture, musica ed effetti sonori sono generati dal codice di questo progetto.

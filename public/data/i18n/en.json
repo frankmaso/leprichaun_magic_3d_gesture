@@ -1,6 +1,6 @@
 {
-  "title": "The Leprechaun Saga",
-  "subtitle": "Alf's Clearing",
+  "title": "Leprechaun Saga - Lancio del Magic",
+  "subtitle": "The Hollow-Tree Clearing",
   "loading": "Loading…",
   "loadingStep": {
     "data": "Reading the scrolls…",
@@ -25,7 +25,7 @@
   },
   "camera": {
     "title": "Use the camera?",
-    "body": "Alf casts magic with your hand gestures. Recognition runs <b>entirely on this device</b>: no image, video or camera data ever leaves your browser or is stored.",
+    "body": "{hero} casts magic with your hand gestures. Recognition runs <b>entirely on this device</b>: no image, video or camera data ever leaves your browser or is stored.",
     "distance": "Stand 1–2 metres from the screen, with your hands well lit.",
     "allow": "Turn on camera",
     "deny": "Play without camera",
@@ -54,7 +54,7 @@
     "health": "Life",
     "mana": "Magic",
     "ready": "ready",
-    "gameOver": "Alf falls into shadow…",
+    "gameOver": "{hero} falls into shadow…",
     "retry": "Retry",
     "victory": "The clearing is safe",
     "continue": "Continue"

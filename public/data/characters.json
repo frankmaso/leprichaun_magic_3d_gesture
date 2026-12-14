@@ -1,0 +1,79 @@
+{
+  "_note": "Personaggi giocabili. type 'sprite': immagini 2D con più viste (angle: 0 = di fronte alla camera, 180 = di schiena, 90 = guarda verso destra dello schermo, -90 verso sinistra; mirror: true per specchiare). height: altezza in metri dal punto dei piedi (pivot) alla cima del disegno (contentTop). type 'procedural': la figura segnaposto di Alf.",
+  "player": "wis",
+  "characters": {
+    "wis": {
+      "type": "sprite",
+      "name": {
+        "it": "Wis",
+        "en": "Wis"
+      },
+      "title": {
+        "it": "il Saggio dei Sussurri",
+        "en": "the Sage of the Whispers"
+      },
+      "size": [
+        384,
+        512
+      ],
+      "pivot": [
+        192,
+        502
+      ],
+      "contentTop": 208,
+      "height": 1.5,
+      "views": [
+        {
+          "angle": 0,
+          "image": "assets/characters/wis/front.png"
+        },
+        {
+          "angle": 90,
+          "image": "assets/characters/wis/side_right.png"
+        },
+        {
+          "angle": -90,
+          "image": "assets/characters/wis/side_left.png"
+        },
+        {
+          "angle": 180,
+          "image": "assets/characters/wis/back.png"
+        }
+      ],
+      "castPoint": [
+        -0.32,
+        1.15,
+        0.35
+      ],
+      "glow": [
+        0.55,
+        0.85,
+        1.0
+      ],
+      "fillLight": [
+        1.0,
+        0.78,
+        0.55
+      ],
+      "selfLight": 0.12,
+      "portraits": [
+        "assets/characters/wis/portrait_01.png",
+        "assets/characters/wis/portrait_02.png",
+        "assets/characters/wis/portrait_03.png"
+      ],
+      "deform": {
+        "flutter": 0.06,
+        "sway": 0.012,
+        "ripple": 0.015,
+        "speed": 1
+      }
+    },
+    "alf": {
+      "type": "procedural",
+      "name": {
+        "it": "Alf",
+        "en": "Alf"
+      }
+    }
+  }
+}

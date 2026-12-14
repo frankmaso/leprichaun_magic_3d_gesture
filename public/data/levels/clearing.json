@@ -70,6 +70,7 @@
   "script": [
     { "do": "place", "at": "start" },
     { "do": "say", "text": "intro", "time": 5 },
+    { "do": "say", "text": "heroIntro", "time": 3.5, "speaker": "hero", "mood": 0 },
     { "do": "move", "to": "stream" },
     { "do": "say", "text": "crossStream", "time": 3 },
     { "do": "say", "text": "forkChoice", "time": 3, "wait": 1 },
@@ -77,9 +78,9 @@
       { "id": "tree", "label": "pathTree", "rune": "tree", "toward": "westGlade", "color": [1.0, 0.72, 0.38], "then": [
         { "do": "move", "to": "westGlade" },
         { "do": "say", "text": "treeLore", "time": 5 },
-        { "do": "say", "text": "treeAmbush", "time": 2.5, "wait": 1 },
+        { "do": "say", "text": "treeAmbush", "time": 2.5, "wait": 1, "speaker": "hero", "mood": 1 },
         { "do": "waves", "waves": [
-          { "delay": 0.8, "spawns": [ { "enemy": "wisp_shade", "count": 2, "angle": [-40, 40], "distance": [12, 15], "interval": 1.6 } ] }
+          { "delay": 0.8, "spawns": [ { "enemy": "marshwisp", "count": 3, "angle": [-40, 40], "distance": [8, 11], "interval": 0.5 } ] }
         ] }
       ] },
       { "id": "stream", "label": "pathStream", "rune": "water", "toward": "eastBank", "color": [0.5, 0.85, 1.0], "then": [
@@ -92,16 +93,17 @@
     { "do": "say", "text": "wavesStart", "time": 3 },
     { "do": "waves", "waves": [
       { "delay": 1.0, "spawns": [
-        { "enemy": "wisp_shade", "count": 3, "angle": [-40, 40], "distance": [15, 19], "interval": 2.2 }
+        { "enemy": "wisp_shade", "count": 2, "angle": [-40, 40], "distance": [15, 19], "interval": 2.2 },
+        { "enemy": "marshwisp", "count": 4, "angle": [-50, 50], "distance": [9, 12], "interval": 0.6, "startDelay": 2 }
       ] },
       { "delay": 2.5, "spawns": [
-        { "enemy": "wisp_shade", "count": 3, "angle": [-70, 70], "distance": [14, 18], "interval": 1.8 },
-        { "enemy": "shade", "count": 3, "angle": [-35, 35], "distance": [17, 20], "interval": 2.6 }
+        { "enemy": "bramble", "count": 1, "angle": [0, 0], "distance": [11, 11], "interval": 0 },
+        { "enemy": "shade", "count": 2, "angle": [-60, 60], "distance": [15, 18], "interval": 3, "startDelay": 4 }
       ] },
       { "delay": 3.0, "spawns": [
-        { "enemy": "shade", "count": 4, "angle": [-80, 80], "distance": [15, 19], "interval": 2.0 },
-        { "enemy": "wisp_shade", "count": 4, "angle": [-60, 60], "distance": [13, 17], "interval": 1.5 },
-        { "enemy": "brute", "count": 1, "angle": [0, 0], "distance": [20, 20], "interval": 0, "startDelay": 6 }
+        { "enemy": "banshee", "count": 1, "angle": [-25, 25], "distance": [13, 14], "interval": 0 },
+        { "enemy": "marshwisp", "count": 3, "angle": [-60, 60], "distance": [9, 12], "interval": 0.7, "startDelay": 5 },
+        { "enemy": "peatgolem", "count": 1, "angle": [0, 0], "distance": [19, 19], "interval": 0, "startDelay": 9 }
       ] }
     ] },
     { "do": "say", "text": "wavesDone", "time": 4 },

@@ -1,9 +1,12 @@
 {
-  "_note": "Nemici. 'type' sceglie il comportamento (src/entities/enemies). Velocità in m/s, raggio in metri.",
+  "_note": "Nemici. 'type' sceglie il comportamento (src/entities/enemies). Velocità in m/s, raggio e altezza in metri. 'resist': moltiplicatore del danno per tipo di colpo (bolt, splash, gust, nova, wisp, rock, reflect); sotto 0.5 il colpo è deviato. 'weakMult': danno quando è vulnerabile. 'hint': consiglio mostrato la prima volta che compare. 'sprite': disegni 2D per posa (idle = a riposo, attack = attacco, weak = punto debole scoperto / stordito / esplosione); height = altezza in metri della posa idle. Senza 'sprite' si usa la grafica procedurale.",
   "enemies": {
     "wisp_shade": {
       "type": "shadow",
-      "name": { "it": "Ombra minore", "en": "Lesser shade" },
+      "name": {
+        "it": "Ombra minore",
+        "en": "Lesser shade"
+      },
       "health": 30,
       "speed": 1.6,
       "radius": 0.6,
@@ -15,11 +18,18 @@
       "announce": 1.6,
       "smoke": 0.8,
       "embers": 0.9,
-      "eyeColor": [1.0, 0.45, 0.15]
+      "eyeColor": [
+        1.0,
+        0.45,
+        0.15
+      ]
     },
     "shade": {
       "type": "shadow",
-      "name": { "it": "Ombra", "en": "Shade" },
+      "name": {
+        "it": "Ombra",
+        "en": "Shade"
+      },
       "health": 60,
       "speed": 1.15,
       "radius": 0.85,
@@ -31,11 +41,18 @@
       "announce": 2.0,
       "smoke": 1.0,
       "embers": 1.0,
-      "eyeColor": [1.0, 0.35, 0.1]
+      "eyeColor": [
+        1.0,
+        0.35,
+        0.1
+      ]
     },
     "brute": {
       "type": "shadow",
-      "name": { "it": "Colosso di brace", "en": "Ember colossus" },
+      "name": {
+        "it": "Colosso di brace",
+        "en": "Ember colossus"
+      },
       "health": 160,
       "speed": 0.75,
       "radius": 1.4,
@@ -47,7 +64,468 @@
       "announce": 2.6,
       "smoke": 1.5,
       "embers": 1.6,
-      "eyeColor": [1.0, 0.2, 0.05]
+      "eyeColor": [
+        1.0,
+        0.2,
+        0.05
+      ]
+    },
+    "bramble": {
+      "type": "bramble",
+      "name": {
+        "it": "Rovospino",
+        "en": "Thornwight"
+      },
+      "hint": {
+        "it": "Corteccia dura: spalancala col VENTO, poi colpisci il cuore",
+        "en": "Hard bark: blast it open with WIND, then strike the heart"
+      },
+      "health": 110,
+      "speed": 1.0,
+      "radius": 0.9,
+      "height": 2.4,
+      "damage": 16,
+      "attackRange": 4.2,
+      "attackCooldown": 2.6,
+      "mass": 3,
+      "announce": 2.0,
+      "color": [
+        0.75,
+        1.0,
+        0.35
+      ],
+      "eyeColor": [
+        1.0,
+        0.85,
+        0.3
+      ],
+      "resist": {
+        "bolt": 0.2,
+        "splash": 0.2,
+        "wisp": 0.3,
+        "gust": 0.3,
+        "nova": 0.8,
+        "rock": 1.5
+      },
+      "weakMult": 2.4,
+      "dieTime": 0.9,
+      "sprite": {
+        "height": 2.7,
+        "selfLight": 0.16,
+        "poses": {
+          "idle": {
+            "image": "assets/creatures/bramble_idle.webp",
+            "size": [
+              466,
+              587
+            ],
+            "foot": 579,
+            "scale": 1
+          },
+          "attack": {
+            "image": "assets/creatures/bramble_attack.webp",
+            "size": [
+              731,
+              570
+            ],
+            "foot": 562,
+            "scale": 1
+          },
+          "weak": {
+            "image": "assets/creatures/bramble_weak.webp",
+            "size": [
+              841,
+              700
+            ],
+            "foot": 691,
+            "scale": 0.9655
+          }
+        },
+        "center": 0.55,
+        "anim": {
+          "breathe": 0.01,
+          "sway": 0.008,
+          "bob": 0.05,
+          "rock": 0.035,
+          "stepRate": 3.5,
+          "lean": 1,
+          "lunge": 1
+        },
+        "lightScale": 0.25,
+        "deform": {
+          "sway": 0.05,
+          "flutter": 0.015,
+          "speed": 0.9
+        },
+        "particles": [
+          {
+            "type": "leaf",
+            "rate": 1.2,
+            "color": [
+              0.22,
+              0.2,
+              0.08
+            ],
+            "band": [
+              0.5,
+              0.95
+            ],
+            "agitation": 4,
+            "walk": 1
+          },
+          {
+            "type": "spark",
+            "rate": 0.8,
+            "color": [
+              1.2,
+              2.4,
+              0.5
+            ],
+            "band": [
+              0.45,
+              0.65
+            ],
+            "spread": 0.25,
+            "agitation": 3,
+            "size": 0.04
+          }
+        ]
+      }
+    },
+    "banshee": {
+      "type": "banshee",
+      "name": {
+        "it": "Lamentatrice",
+        "en": "Keening Wraith"
+      },
+      "hint": {
+        "it": "Quando grida alza lo SCUDO: il lamento le torna contro. Il VENTO interrompe il grido",
+        "en": "When she wails raise your SHIELD: the keen turns on her. WIND breaks the wail"
+      },
+      "health": 80,
+      "speed": 2.2,
+      "radius": 0.8,
+      "height": 2.3,
+      "hover": 0.5,
+      "damage": 24,
+      "attackCooldown": 5.5,
+      "windup": 1.8,
+      "stunTime": 3.0,
+      "reflectDamage": 18,
+      "keepDistance": 10,
+      "waveSpeed": 13,
+      "mass": 1.5,
+      "announce": 1.8,
+      "color": [
+        0.55,
+        0.8,
+        1.0
+      ],
+      "resist": {
+        "bolt": 0.35,
+        "splash": 0.3,
+        "wisp": 0.5,
+        "gust": 0.2,
+        "nova": 0.6,
+        "rock": 0.0
+      },
+      "weakMult": 2.5,
+      "dieTime": 1.2,
+      "announceSound": "wail",
+      "sprite": {
+        "height": 2.6,
+        "selfLight": 0.9,
+        "translucent": true,
+        "poses": {
+          "idle": {
+            "image": "assets/creatures/banshee_idle.webp",
+            "size": [
+              289,
+              700
+            ],
+            "foot": 686,
+            "scale": 0.6836
+          },
+          "attack": {
+            "image": "assets/creatures/banshee_attack.webp",
+            "size": [
+              849,
+              698
+            ],
+            "foot": 689,
+            "scale": 1
+          },
+          "weak": {
+            "image": "assets/creatures/banshee_weak.webp",
+            "size": [
+              711,
+              594
+            ],
+            "foot": 583,
+            "scale": 1
+          }
+        },
+        "center": 0.6,
+        "anim": {
+          "breathe": 0.02,
+          "sway": 0.04,
+          "bob": 0,
+          "rock": 0,
+          "lean": 1.2,
+          "lunge": 0.8
+        },
+        "unlit": true,
+        "deform": {
+          "sway": 0.03,
+          "flutter": 0.16,
+          "ripple": 0.08,
+          "speed": 1.1
+        },
+        "particles": [
+          {
+            "type": "mist",
+            "rate": 3,
+            "color": [
+              0.55,
+              0.62,
+              0.68
+            ],
+            "band": [
+              0.0,
+              0.5
+            ],
+            "alpha": 0.18,
+            "agitation": 2
+          }
+        ]
+      }
+    },
+    "marshwisp": {
+      "type": "marshwisp",
+      "name": {
+        "it": "Sciame del Pantano",
+        "en": "Bog Swarm"
+      },
+      "hint": {
+        "it": "Uno sciame si tuffa su di te: VENTO o ESPLOSIONE li spazzano via",
+        "en": "A swarm dives at you: WIND or BURST sweeps them away"
+      },
+      "health": 45,
+      "speed": 3.2,
+      "radius": 1.0,
+      "height": 1.4,
+      "hover": 1.2,
+      "damage": 14,
+      "attackCooldown": 4.0,
+      "windup": 1.0,
+      "diveSpeed": 11,
+      "mass": 1.2,
+      "announce": 1.0,
+      "color": [
+        0.6,
+        1.0,
+        0.45
+      ],
+      "resist": {
+        "gust": 5,
+        "nova": 2
+      },
+      "dieTime": 0.9,
+      "sprite": {
+        "height": 1.5,
+        "selfLight": 1.0,
+        "translucent": true,
+        "unlit": true,
+        "poses": {
+          "idle": {
+            "image": "assets/creatures/marshwisp_idle.webp",
+            "size": [
+              576,
+              523
+            ],
+            "foot": 496,
+            "scale": 1
+          },
+          "attack": {
+            "image": "assets/creatures/marshwisp_attack.webp",
+            "size": [
+              696,
+              480
+            ],
+            "foot": 471,
+            "scale": 1
+          },
+          "weak": {
+            "image": "assets/creatures/marshwisp_weak.webp",
+            "size": [
+              910,
+              644
+            ],
+            "foot": 636,
+            "scale": 1
+          }
+        },
+        "deathPose": "weak",
+        "center": 0.5,
+        "anim": {
+          "breathe": 0.04,
+          "sway": 0.05,
+          "bob": 0,
+          "rock": 0,
+          "lean": 0.6,
+          "lunge": 0.6
+        },
+        "deform": {
+          "pulse": 1,
+          "swirl": 1,
+          "ripple": 0.05,
+          "flutter": 0.05,
+          "speed": 1.4
+        },
+        "particles": [
+          {
+            "type": "spark",
+            "rate": 10,
+            "color": [
+              1.0,
+              2.6,
+              0.8
+            ],
+            "band": [
+              0.1,
+              0.9
+            ],
+            "spread": 0.8,
+            "agitation": 2,
+            "size": 0.05
+          }
+        ]
+      }
+    },
+    "peatgolem": {
+      "type": "peatgolem",
+      "name": {
+        "it": "Gigante di Torba",
+        "en": "Peat Colossus"
+      },
+      "hint": {
+        "it": "Le zolle si parano con lo SCUDO o si rimandano col VENTO. Dopo lo schianto è scoperto",
+        "en": "Block the clods with SHIELD or send them back with WIND. After its slam it is exposed"
+      },
+      "health": 240,
+      "speed": 0.7,
+      "radius": 1.5,
+      "height": 3.2,
+      "damage": 16,
+      "slamDamage": 22,
+      "attackCooldown": 3.2,
+      "throwRange": 16,
+      "slamRange": 3.8,
+      "throwWindup": 1.2,
+      "slamWindup": 1.4,
+      "stuckTime": 3.0,
+      "clodTime": 1.5,
+      "reflectDamage": 30,
+      "mass": 8,
+      "pushScale": 0.4,
+      "announce": 2.6,
+      "color": [
+        0.45,
+        1.0,
+        0.5
+      ],
+      "resist": {
+        "bolt": 0.45,
+        "splash": 0.4,
+        "gust": 0.1,
+        "nova": 0.6,
+        "wisp": 0.5,
+        "rock": 1.3
+      },
+      "weakMult": 2.2,
+      "dieTime": 1.4,
+      "sprite": {
+        "height": 3.5,
+        "selfLight": 0.24,
+        "poses": {
+          "idle": {
+            "image": "assets/creatures/peatgolem_idle.webp",
+            "size": [
+              576,
+              638
+            ],
+            "foot": 630,
+            "scale": 1
+          },
+          "attack": {
+            "image": "assets/creatures/peatgolem_attack.webp",
+            "size": [
+              670,
+              658
+            ],
+            "foot": 650,
+            "scale": 1
+          },
+          "weak": {
+            "image": "assets/creatures/peatgolem_weak.webp",
+            "size": [
+              1122,
+              611
+            ],
+            "foot": 604,
+            "scale": 1
+          }
+        },
+        "center": 0.5,
+        "anim": {
+          "breathe": 0.008,
+          "sway": 0.004,
+          "bob": 0.06,
+          "rock": 0.025,
+          "stepRate": 2.2,
+          "heavy": true,
+          "lean": 0.8,
+          "lunge": 0.9
+        },
+        "lightScale": 0.35,
+        "deform": {
+          "sway": 0.012,
+          "flutter": 0.03,
+          "speed": 0.7
+        },
+        "particles": [
+          {
+            "type": "drip",
+            "rate": 3,
+            "color": [
+              0.09,
+              0.07,
+              0.04
+            ],
+            "band": [
+              0.15,
+              0.75
+            ],
+            "agitation": 2,
+            "walk": 1
+          },
+          {
+            "type": "spark",
+            "rate": 0.6,
+            "color": [
+              0.9,
+              2.4,
+              0.7
+            ],
+            "band": [
+              0.5,
+              0.95
+            ],
+            "spread": 0.6,
+            "size": 0.035
+          }
+        ]
+      }
     }
   }
 }

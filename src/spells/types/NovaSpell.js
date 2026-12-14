@@ -45,8 +45,8 @@ export class NovaSpell extends BaseSpell {
       const dist = rel.length();
       if (dist > d.radius + e.radius) continue;
       const k = 1 - dist / (d.radius + e.radius) * 0.6;
-      e.damage(d.damage * k, this.alf.position);
-      e.push(rel.normalize().multiplyScalar(d.knockback * k));
+      e.damage(d.damage * k, this.alf.position, 'nova');
+      e.push(rel.normalize().multiplyScalar(d.knockback * k), 'nova');
     }
     for (const r of w.rocks) {
       const rel = r.position.clone().sub(this.alf.position);

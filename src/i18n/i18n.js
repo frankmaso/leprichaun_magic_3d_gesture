@@ -2,7 +2,7 @@
  * Traduzioni dell'interfaccia (italiano / inglese).
  * I testi stanno in public/data/i18n/<lingua>.json: aggiungi lì nuove chiavi o lingue.
  */
-const state = { lang: 'it', dict: {}, fallback: {}, listeners: new Set() };
+const state = { lang: 'it', dict: {}, fallback: {}, listeners: new Set(), hero: 'Alf' };
 export const LANGUAGES = ['it', 'en'];
 
 async function loadDict(base, lang) {
@@ -38,19 +38,27 @@ export function onLanguageChange(fn) {
   return () => state.listeners.delete(fn);
 }
 
+/** Nome del protagonista: sostituisce {hero} in testi dell'interfaccia e della lore. */
+export function setHeroName(name) {
+  state.hero = name;
+  applyDom();
+}
+
+const withHero = (s) => (typeof s === 'string' ? s.replace(/\{hero\}/g, () => loc(state.hero)) : s);
+
 /** t('menu.play') oppure t('waves.count', {n: 2}) */
 export function t(key, vars) {
   const get = (d) => key.split('.').reduce((o, k) => (o == null ? o : o[k]), d);
   let s = get(state.dict) ?? get(state.fallback) ?? key;
-  if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
-  return s;
+  if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? `{${k}}`);
+  return withHero(s);
 }
 
 /** Testo localizzato da un oggetto {it:'…', en:'…'} oppure da una stringa semplice. */
 export function loc(v) {
   if (v == null) return '';
-  if (typeof v === 'string') return v;
-  return v[state.lang] ?? v.it ?? Object.values(v)[0] ?? '';
+  if (typeof v === 'string') return withHero(v);
+  return withHero(v[state.lang] ?? v.it ?? Object.values(v)[0] ?? '');
 }
 
 /** Applica le traduzioni agli elementi con data-i18n="chiave". */

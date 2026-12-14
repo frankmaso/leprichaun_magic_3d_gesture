@@ -48,6 +48,51 @@ function noise(e, t, dur, out, { gain = 0.3, attack = 0.005, type = 'bandpass', 
 const now = (e) => e.ctx.currentTime + 0.005;
 
 export const SFX = {
+  /** Lamentatrice: grido che sale, voci sovrapposte. */
+  wail(e, out) {
+    const t = now(e);
+    [392, 466.16, 587.33].forEach((f, i) => osc(e, 'sawtooth', f * 0.5, t + i * 0.08, 1.9, out, { gain: 0.05, attack: 0.9, glideTo: f * 1.5, glideTime: 1.9, detune: (i - 1) * 25 }));
+    noise(e, t, 2.0, out, { gain: 0.12, attack: 1.2, freq: 900, freqTo: 3500, q: 4 });
+  },
+  scream(e, out) {
+    const t = now(e);
+    [880, 1046.5, 1318.5].forEach((f, i) => osc(e, 'sawtooth', f, t, 0.7, out, { gain: 0.06, glideTo: f * 0.6, detune: i * 18 }));
+    noise(e, t, 0.8, out, { gain: 0.25, freq: 2500, freqTo: 700, q: 1.5 });
+  },
+  wispHum(e, out) {
+    const t = now(e);
+    osc(e, 'sine', 520, t, 0.6, out, { gain: 0.08, glideTo: 1400, attack: 0.2 });
+    osc(e, 'triangle', 530, t, 0.6, out, { gain: 0.04, glideTo: 1420, attack: 0.2 });
+  },
+  wispPop(e, out) {
+    const t = now(e);
+    noise(e, t, 0.3, out, { gain: 0.25, freq: 3000, freqTo: 600, q: 2 });
+    osc(e, 'sine', 1200, t, 0.25, out, { gain: 0.1, glideTo: 300 });
+  },
+  mudThrow(e, out) {
+    const t = now(e);
+    noise(e, t, 0.5, out, { gain: 0.3, type: 'lowpass', freq: 500, freqTo: 1500, q: 1 });
+    osc(e, 'sine', 70, t, 0.4, out, { gain: 0.3, glideTo: 110 });
+  },
+  splat(e, out) {
+    const t = now(e);
+    noise(e, t, 0.45, out, { gain: 0.45, type: 'lowpass', freq: 1400, freqTo: 200, q: 1.2 });
+    osc(e, 'sine', 90, t, 0.3, out, { gain: 0.35, glideTo: 40 });
+  },
+  slam(e, out) {
+    const t = now(e);
+    osc(e, 'sine', 55, t, 0.9, out, { gain: 0.7, glideTo: 28 });
+    noise(e, t, 0.7, out, { gain: 0.45, type: 'lowpass', freq: 600, freqTo: 120, q: 0.7 });
+  },
+  barkCrack(e, out) {
+    const t = now(e);
+    for (let i = 0; i < 6; i++) noise(e, t + i * 0.035 + Math.random() * 0.02, 0.05, out, { gain: 0.35, freq: 1800 + Math.random() * 1500, q: 3 });
+    osc(e, 'sine', 120, t, 0.3, out, { gain: 0.2, glideTo: 70 });
+  },
+  lash(e, out) {
+    const t = now(e);
+    noise(e, t, 0.25, out, { gain: 0.35, freq: 4000, freqTo: 800, q: 1 });
+  },
   shield(e, out) {
     const t = now(e);
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => osc(e, 'sine', f, t + i * 0.04, 1.2, out, { gain: 0.08, attack: 0.05 }));

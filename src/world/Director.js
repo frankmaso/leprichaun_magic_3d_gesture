@@ -18,6 +18,7 @@ export class Director {
     this.level = level;
     this.lore = lore;
     this.enemiesDef = enemiesDef;
+    for (const [k, d] of Object.entries(enemiesDef)) d.key = k;
     this.index = 0;
     this.running = false;
     this.cancelled = false;
@@ -86,7 +87,10 @@ export class Director {
 
   async step_say(s) {
     const text = loc(this.lore.lines?.[s.text] ?? this.lore[s.text] ?? s.text);
-    this.game.ui.say(text, s.time ?? 4);
+    // "speaker": "hero" → battuta del protagonista con ritratto ("mood": indice del ritratto)
+    const ports = this.game.heroDef?.portraits;
+    const portrait = s.speaker === 'hero' && ports?.length ? this.game.base + ports[Math.min(ports.length - 1, s.mood ?? 0)] : null;
+    this.game.ui.say(text, s.time ?? 4, portrait);
     await this.wait(s.wait ?? Math.min(s.time ?? 4, 2.5));
   }
 

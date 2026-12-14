@@ -227,9 +227,13 @@ export class Alf {
     p.y = damp(p.y, this.terrain.heightAt(p.x, p.z), 12, dt);
     this.root.rotation.y = this.heading;
 
-    // animazione: respiro, passo, mantello
-    const walk = this.moving ? 1 : 0;
-    const t = this.time;
+    this._animate(dt, this.moving ? 1 : 0, this.time);
+    this.mana = Math.min(this.maxMana, this.mana + this.manaRegen * dt);
+  }
+
+  /** Animazione della figura procedurale: respiro, passo, mantello, braccia. */
+  _animate(dt, walk, t) {
+    // respiro, passo, mantello
     this.body.position.y = Math.abs(Math.sin(t * 7)) * 0.05 * walk + Math.sin(t * 1.6) * 0.006;
     this.body.rotation.z = Math.sin(t * 7) * 0.04 * walk;
     this.cloak.rotation.x = -0.05 * walk + Math.sin(t * 1.3) * 0.015;
@@ -252,7 +256,6 @@ export class Alf {
       this.hurtFlash = Math.max(0, this.hurtFlash - dt * 2.5);
       this.body.position.x = Math.sin(t * 60) * 0.03 * this.hurtFlash;
     }
-    this.mana = Math.min(this.maxMana, this.mana + this.manaRegen * dt);
   }
 
   _turn(a, b, k) {

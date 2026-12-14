@@ -96,7 +96,7 @@ export class ShieldSpell extends BaseSpell {
       const d = e.position.clone().sub(this.alf.position).setY(0);
       const l = d.length();
       if (l < this.def.radius + e.radius) {
-        e.push(d.normalize().multiplyScalar(this.def.repel * dt * 10));
+        e.push(d.normalize().multiplyScalar(this.def.repel * dt * 10), 'shield');
       }
     }
   }

@@ -135,3 +135,7 @@ body.touch #cam.on { right: auto; left: 12px; bottom: 12px; width: 120px; }
 .choice.faded { opacity: 0; }
 body.touch .choice .key { display: none; }
 body.choosing #spellbar, body.choosing #touch { opacity: .3; pointer-events: none; }
+
+/* battuta con ritratto */
+#say.speaker { display: flex; align-items: center; gap: 14px; text-align: left; font-style: normal; background: linear-gradient(90deg, rgba(8, 10, 12, .72), rgba(8, 10, 12, .35)); border: 1px solid rgba(233, 199, 123, .35); border-radius: 10px; padding: 8px 16px 8px 8px; }
+#say.speaker img { width: clamp(56px, 7vw, 84px); height: clamp(56px, 7vw, 84px); object-fit: cover; object-position: 50% 20%; border-radius: 8px; border: 1px solid var(--gold); flex: none; box-shadow: 0 0 12px rgba(0, 0, 0, .8); }

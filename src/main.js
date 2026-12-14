@@ -21,13 +21,13 @@ async function boot() {
   await initI18n(BASE);
   const ui = new UI();
   ui.loading(0.02, t('loadingStep.data'));
-  const [spells, enemies, lore, quality, gestures] = await Promise.all([
+  const [spells, enemies, lore, quality, gestures, characters] = await Promise.all([
     loadJson('data/spells.json'), loadJson('data/enemies.json'), loadJson('data/lore.json'),
-    loadJson('data/quality.json'), loadJson('data/gestures.json'),
+    loadJson('data/quality.json'), loadJson('data/gestures.json'), loadJson('data/characters.json'),
   ]);
   ui.loading(0.1, t('loadingStep.world'));
   const audio = new AudioEngine();
-  const game = new Game({ canvas: $('#scene'), ui, audio, data: { spells, enemies, lore, quality, gestures }, base: BASE });
+  const game = new Game({ canvas: $('#scene'), ui, audio, data: { spells, enemies, lore, quality, gestures, characters }, base: BASE });
   window.__game = game; // utile per il debug dalla console
   const levelId = new URLSearchParams(location.search).get('level') || 'clearing';
   await game.loadLevel(levelId, (p) => ui.loading(0.1 + p * 0.85, t('loadingStep.world')));
@@ -99,8 +99,20 @@ async function boot() {
   // ?dev: strumenti per i test automatici (mano simulata senza fotocamera)
   if (params.has('dev')) {
     const { syntheticResult } = await import('./gestures/syntheticHand.js');
+    const { createEnemy } = await import('./entities/enemies/index.js');
     window.__dev = {
       syntheticResult,
+      /** Fa comparire un nemico a "dist" metri davanti all'eroe (angolo in radianti). */
+      spawnEnemy(key, dist = 8, angle = 0) {
+        const def = game.data.enemies.enemies[key];
+        def.key = key;
+        const a = game.alf;
+        const h = a.heading + angle;
+        const pos = a.position.clone().set(a.position.x + Math.sin(h) * dist, 0, a.position.z + Math.cos(h) * dist);
+        const e = createEnemy(1000 + game.enemies.length, def, pos, game);
+        game.enemies.push(e);
+        return e;
+      },
       attachSimulatedHands() {
         engine = new GestureEngine(gestures, loadCalibration() || {});
         ui.setGestureEngine(engine);

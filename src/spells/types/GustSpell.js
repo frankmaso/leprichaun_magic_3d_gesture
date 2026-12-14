@@ -33,11 +33,13 @@ export class GustSpell extends BaseSpell {
         obj.state = 'flying';
         obj.hitSet = new Set();
       } else {
-        obj.push(f);
-        obj.damage(d.damage * k, origin);
+        obj.push(f, 'gust');
+        obj.damage(d.damage * k, origin, 'gust');
       }
     };
     for (const e of w.enemies) if (e.targetable) push(e, e.mass, false);
+    // per chi vuole reagire al vento (es. zolle di fango in volo)
+    w.events.emit('gust', { origin: origin.clone(), dir: fwd.clone(), range: d.range, arc: d.arc, force: d.force });
     for (const r of w.rocks) push(r, r.mass, true);
     // strisce di vento, foglie e polvere
     const q = w.quality.particles;
