@@ -15,5 +15,7 @@ export default defineConfig({
       },
     },
   },
+  // il riconoscimento della mano gira in un worker di tipo "module"
+  worker: { format: 'es' },
   server: { host: true },
 });

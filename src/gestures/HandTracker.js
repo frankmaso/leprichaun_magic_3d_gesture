@@ -6,10 +6,18 @@ import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
  *
  * Elabora sempre e solo il fotogramma più recente (mai una coda): usa
  * requestVideoFrameCallback quando c'è, altrimenti controlla video.currentTime.
+ *
+ * Se il browser lo permette, il modello gira in un Web Worker (handWorker.js):
+ * il thread principale cattura solo il fotogramma (ImageBitmap) e continua a
+ * disegnare la scena. Se il worker non parte, si torna al thread principale.
+ * Per forzare il thread principale: ?noworker nell'indirizzo.
  */
 export class HandTracker {
   /** @param {{basePath?:string, onResult:(result:any, tMs:number, aspect:number, inferenceMs:number)=>void}} opts */
-  constructor({ basePath = './', onResult }) {
+  constructor({ basePath = './', onResult, useWorker = !new URLSearchParams(location.search).has('noworker') }) {
+    this.useWorker = useWorker && typeof Worker !== 'undefined' && typeof createImageBitmap === 'function' && typeof OffscreenCanvas !== 'undefined';
+    this.worker = null;
+    this._busy = false;
     this.basePath = basePath;
     this.onResult = onResult;
     this.landmarker = null;
@@ -42,6 +50,18 @@ export class HandTracker {
     const model = new Uint8Array(got);
     let o = 0;
     for (const c of chunks) { model.set(c, o); o += c.length; }
+    onProgress(0.85);
+    if (this.useWorker) {
+      try {
+        await this._initWorker(model);
+        onProgress(1);
+        return;
+      } catch (err) {
+        console.warn('[HandTracker] worker non disponibile, uso il thread principale', err);
+        this.worker?.terminate();
+        this.worker = null;
+      }
+    }
     const fileset = await FilesetResolver.forVisionTasks(`${this.basePath}mediapipe/wasm`);
     onProgress(0.9);
     const options = (delegate) => ({
@@ -63,6 +83,37 @@ export class HandTracker {
     onProgress(1);
   }
 
+  _initWorker(model) {
+    return new Promise((resolve, reject) => {
+      const w = new Worker(new URL('./handWorker.js', import.meta.url), { type: 'module' });
+      this.worker = w;
+      const timer = setTimeout(() => reject(new Error('worker-timeout')), 20000);
+      w.onerror = (e) => { clearTimeout(timer); reject(e.error || new Error(e.message || 'worker-error')); };
+      w.onmessage = (e) => {
+        const m = e.data;
+        if (m.type === 'ready') {
+          clearTimeout(timer);
+          this.delegate = `${m.delegate} · worker`;
+          w.onmessage = (ev) => this._onWorkerMessage(ev.data);
+          resolve();
+        } else if (m.type === 'error') {
+          clearTimeout(timer);
+          reject(new Error(m.message));
+        }
+      };
+      const wasm = new URL(`${this.basePath}mediapipe/wasm`, location.href).href;
+      const buf = model.slice().buffer; // copia: l'originale resta per un eventuale ripiego
+      w.postMessage({ type: 'init', model: buf, wasm, numHands: 2 }, [buf]);
+    });
+  }
+
+  _onWorkerMessage(m) {
+    if (m.type !== 'result') return;
+    this._busy = false;
+    if (m.error) console.error('[HandTracker worker]', m.error);
+    if (m.result && this.running) this.onResult(m.result, m.t, this.aspect, m.ms);
+  }
+
   /** Chiede il permesso della fotocamera e avvia il ciclo di riconoscimento. */
   async start(videoEl) {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('camera-unsupported');
@@ -81,6 +132,8 @@ export class HandTracker {
 
   stop() {
     this.running = false;
+    this.worker?.terminate();
+    this.worker = null;
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = null;
   }
@@ -102,7 +155,20 @@ export class HandTracker {
     const v = this.video;
     const now = performance.now();
     const minGap = 1000 / this.maxFps - 2;
-    if (this.landmarker && v.readyState >= 2 && v.currentTime !== this._lastVideoTime && now - this._lastDetect >= minGap) {
+    if (this.worker) {
+      if (this._busy && now - this._lastDetect > 1000) this._busy = false; // risultato perso: non bloccarti
+      if (!this._busy && v.readyState >= 2 && v.currentTime !== this._lastVideoTime && now - this._lastDetect >= minGap) {
+        this._lastVideoTime = v.currentTime;
+        this._lastDetect = now;
+        this._busy = true;
+        createImageBitmap(v)
+          .then((bitmap) => {
+            if (!this.worker) return bitmap.close();
+            this.worker.postMessage({ type: 'frame', bitmap, t: now }, [bitmap]);
+          })
+          .catch((err) => { this._busy = false; console.error('[HandTracker]', err); });
+      }
+    } else if (this.landmarker && v.readyState >= 2 && v.currentTime !== this._lastVideoTime && now - this._lastDetect >= minGap) {
       this._lastVideoTime = v.currentTime;
       this._lastDetect = now;
       try {
