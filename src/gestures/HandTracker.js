@@ -53,7 +53,8 @@ export class HandTracker {
     onProgress(0.85);
     if (this.useWorker) {
       try {
-        await this._initWorker(model);
+        this._model = model;
+        await this._initWorker(model, HandTracker.preferredDelegate());
         onProgress(1);
         return;
       } catch (err) {
@@ -83,7 +84,7 @@ export class HandTracker {
     onProgress(1);
   }
 
-  _initWorker(model) {
+  _initWorker(model, delegate = 'GPU') {
     return new Promise((resolve, reject) => {
       const w = new Worker(new URL('./handWorker.js', import.meta.url), { type: 'module' });
       this.worker = w;
@@ -94,6 +95,11 @@ export class HandTracker {
         if (m.type === 'ready') {
           clearTimeout(timer);
           this.delegate = `${m.delegate} · worker`;
+          this._wDelegate = m.delegate;
+          this._bench = this._bench || { samples: [], tried: {} };
+          this._bench.samples.length = 0;
+          this._switching = false;
+          this._busy = false;
           w.onmessage = (ev) => this._onWorkerMessage(ev.data);
           resolve();
         } else if (m.type === 'error') {
@@ -103,15 +109,84 @@ export class HandTracker {
       };
       const wasm = new URL(`${this.basePath}mediapipe/wasm`, location.href).href;
       const buf = model.slice().buffer; // copia: l'originale resta per un eventuale ripiego
-      w.postMessage({ type: 'init', model: buf, wasm, numHands: 2 }, [buf]);
+      w.postMessage({ type: 'init', model: buf, wasm, numHands: 2, delegate }, [buf]);
     });
   }
 
+  /** Riavvia il worker con l'altro delegato (MediaPipe non ricrea il modello nello stesso worker). */
+  async _restartWorker(delegate) {
+    this._switching = true;
+    const prev = this._wDelegate;
+    this.worker?.terminate();
+    this.worker = null;
+    try {
+      await this._initWorker(this._model, delegate);
+      if (this._wDelegate !== delegate) this._bench.tried[delegate] = Infinity; // ha ripiegato
+    } catch (err) {
+      console.warn('[HandTracker] cambio delegato non riuscito:', err);
+      this._bench.tried[delegate] = Infinity;
+      this.worker?.terminate();
+      this.worker = null;
+      await this._initWorker(this._model, prev).catch(() => {});
+    }
+    this._switching = false;
+  }
+
+  /** Delegato scelto: ?delegate=cpu|gpu nell'indirizzo, oppure quello risultato più veloce l'ultima volta. */
+  static preferredDelegate() {
+    const q = new URLSearchParams(location.search).get('delegate');
+    if (q) return q.toUpperCase() === 'CPU' ? 'CPU' : 'GPU';
+    try { return localStorage.getItem('lms.handDelegate') || 'GPU'; } catch { return 'GPU'; }
+  }
+
   _onWorkerMessage(m) {
+    if (m.type === 'switched') {
+      this._switching = false;
+      if (m.delegate) {
+        this._wDelegate = m.delegate;
+        this.delegate = `${m.delegate} · worker`;
+      } else {
+        // l'altro delegato non parte: resta quello attuale
+        console.warn('[HandTracker] cambio delegato non riuscito:', m.message);
+        const other = this._wDelegate === 'GPU' ? 'CPU' : 'GPU';
+        this._bench.tried[other] = Infinity;
+      }
+      this._bench.samples.length = 0;
+      return;
+    }
     if (m.type !== 'result') return;
     this._busy = false;
     if (m.error) console.error('[HandTracker worker]', m.error);
-    if (m.result && this.running) this.onResult(m.result, m.t, this.aspect, m.ms);
+    if (m.result && this.running) {
+      this.onResult(m.result, m.t, this.aspect, m.ms);
+      this._benchmark(m.ms);
+    }
+  }
+
+  /**
+   * Su alcuni PC la "GPU" del worker è molto lenta (es. schede integrate su Windows):
+   * misura il tempo d'inferenza e, se è alto, prova l'altro delegato e tiene il più veloce.
+   */
+  _benchmark(ms) {
+    const b = this._bench;
+    if (!b || b.done || this._switching || new URLSearchParams(location.search).has('delegate')) return;
+    b.samples.push(ms);
+    if (b.samples.length < 15) return;
+    const sorted = b.samples.slice(5).sort((x, y) => x - y);
+    const med = sorted[Math.floor(sorted.length / 2)];
+    b.tried[this._wDelegate] = med;
+    const other = this._wDelegate === 'GPU' ? 'CPU' : 'GPU';
+    if (b.tried[other] === undefined && med > 45) {
+      // troppo lento: prova l'altro
+      this._restartWorker(other);
+      return;
+    }
+    // scelto: il più veloce fra quelli provati
+    const best = Object.entries(b.tried).sort((x, y) => x[1] - y[1])[0][0];
+    try { localStorage.setItem('lms.handDelegate', best); } catch { /* niente */ }
+    b.done = true;
+    if (best !== this._wDelegate) this._restartWorker(best);
+    console.info('[HandTracker] inferenza (ms):', b.tried, '→', best);
   }
 
   /** Chiede il permesso della fotocamera e avvia il ciclo di riconoscimento. */
