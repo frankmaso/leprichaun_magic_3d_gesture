@@ -1,5 +1,10 @@
 import * as THREE from 'three';
 import { BaseSpell } from './BaseSpell.js';
+import { t } from '../../i18n/i18n.js';
+
+const HOVER_GRAB = 0.5;   // secondi sopra una roccia per afferrarla (gesti)
+const HOVER_PLACE = 0.6;  // secondi sopra una pietra runica per appoggiarla (gesti)
+const POINTER_GAIN = 1.25; // piccolo movimento del dito → tutto lo schermo
 
 /**
  * Telecinesi: pizzico per afferrare la roccia più vicina al punto indicato,
@@ -15,6 +20,7 @@ export class TelekinesisSpell extends BaseSpell {
   }
 
   handle(phase, p) {
+    if (p.source === 'gesture') return this._handlePointer(phase, p);
     const w = this.world;
     if (phase === 'start') {
       if (this.rock || !this.canCast()) return;
@@ -41,6 +47,74 @@ export class TelekinesisSpell extends BaseSpell {
       this.seeking = null;
       if (this.rock) this._release({ x: 0, y: 0 });
     }
+  }
+
+  /**
+   * Gesti: l'indice (o il pizzico) diventa un PUNTATORE. Tenuto sopra una roccia
+   * per un attimo la afferra; tenuto sopra una pietra runica la appoggia;
+   * la mano aperta lascia (o lancia) la roccia ed esce dal puntatore.
+   */
+  _handlePointer(phase, p) {
+    const map = (a) => ({
+      x: Math.min(1, Math.max(0, 0.5 + (a.x - 0.5) * POINTER_GAIN)),
+      y: Math.min(1, Math.max(0, 0.5 + (a.y - 0.5) * POINTER_GAIN)),
+    });
+    if (phase === 'start') {
+      this.ptr = { aim: map(p.aim || { x: 0.5, y: 0.5 }), hover: null, t: 0, place: 0 };
+      this.world.ui?.pointer?.({ x: this.ptr.aim.x, y: this.ptr.aim.y, progress: 0, label: '' });
+    } else if (phase === 'update') {
+      if (!this.ptr || !p.aim) return;
+      const a = map(p.aim);
+      this.ptr.aim.x += (a.x - this.ptr.aim.x) * 0.55;
+      this.ptr.aim.y += (a.y - this.ptr.aim.y) * 0.55;
+    } else if (phase === 'end' || phase === 'fire' || phase === 'cancel') {
+      if (this.rock) this._release(phase === 'cancel' ? { x: 0, y: 0 } : p.velocity || { x: 0, y: 0 });
+      this.ptr = null;
+      this.world.ui?.pointer?.(null);
+    }
+  }
+
+  _updatePointer(dt) {
+    const w = this.world;
+    const ptr = this.ptr;
+    if (!ptr) return;
+    let label = '';
+    let progress = 0;
+    let state = 'free';
+    if (!this.rock) {
+      const rock = w.pickRock(ptr.aim, this.def.grabRadius * 0.6);
+      if (rock !== ptr.hover) { ptr.hover = rock; ptr.t = 0; }
+      if (rock) {
+        ptr.t += dt;
+        rock.glow = Math.max(rock.glow, 0.5 + ptr.t);
+        label = t('tk.move');
+        progress = ptr.t / HOVER_GRAB;
+        state = 'rock';
+        if (ptr.t >= HOVER_GRAB && this.canCast()) {
+          ptr.hover = null;
+          ptr.t = 0;
+          this._grab(rock, { aim: ptr.aim });
+        }
+      }
+    } else {
+      this._setTarget(ptr.aim);
+      state = 'hold';
+      if (this.snapPlate) {
+        ptr.place += dt;
+        label = t('tk.place');
+        progress = ptr.place / HOVER_PLACE;
+        state = 'plate';
+        if (ptr.place >= HOVER_PLACE) {
+          ptr.place = 0;
+          this._release({ x: 0, y: 0 }); // si appoggia sulla pietra; il puntatore resta per la prossima
+          this.cooldownLeft = 0;
+        }
+      } else {
+        ptr.place = 0;
+        label = t('tk.carry');
+      }
+    }
+    w.ui?.pointer?.({ x: ptr.aim.x, y: ptr.aim.y, progress: Math.min(1, progress), label, state });
   }
 
   _grab(rock, p) {
@@ -149,6 +223,7 @@ export class TelekinesisSpell extends BaseSpell {
 
   update(dt) {
     super.update(dt);
+    this._updatePointer(dt);
     if (!this.rock) return;
     const w = this.world;
     const r = this.rock;

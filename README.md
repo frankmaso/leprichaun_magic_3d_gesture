@@ -81,7 +81,7 @@ La radura prevede poi tre ondate di **creature d'ombra** (fumo e braci). Poi c'�
 | Scudo di luce | palmo aperto **tenuto** (dura finché lo tieni) | tieni premuto Spazio o il tasto destro | tieni premuto il pulsante |
 | Colpo di energia | **pugno**, tira indietro, **spingi** verso lo schermo (più carichi, più è forte) | tieni premuto e rilascia il clic sinistro (o F) | tieni premuto e rilascia |
 | Raffica di vento | **palmo che scorre** di lato | Q / E | pulsanti ⟵ ⟶ |
-| Telecinesi | **indica** una roccia con il solo indice (o fai il **pizzico**), muovi la mano, **apri la mano** per lasciarla o lanciarla: la presa resta agganciata anche se la camera legge male la posa | tieni premuto T sopra una roccia, muovi il mouse, rilascia | trascina un dito partendo da una roccia |
+| Telecinesi | **indice teso = puntatore**: tienilo su una roccia finché il cerchio si riempie per prenderla, sulla pietra runica per appoggiarla; **mano aperta** per lasciarla o lanciarla | tieni premuto T sopra una roccia, muovi il mouse, rilascia | trascina un dito partendo da una roccia |
 | Esplosione | **pugno** tenuto un attimo, poi **apri la mano di scatto**; oppure **due mani** vicine che **si allargano** (lunga ricarica) | R | pulsante |
 | Runa dei fuochi fatui | **due dita → pugno → due dita** in sequenza | 1 | pulsante |
 

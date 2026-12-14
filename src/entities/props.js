@@ -56,6 +56,16 @@ export class LiftableRock {
   update(dt) {
     const w = this.world;
     const ground = w.terrain.heightAt(this.position.x, this.position.z) + this.radius * 0.6;
+    if (this.locked) {
+      // appoggiata su una pietra runica: resta lì (niente prese, spinte o esplosioni)
+      this.velocity.set(0, 0, 0);
+      this.state = 'rest';
+      this.position.y = ground;
+      this.glow = Math.max(0, this.glow - dt * 1.5);
+      this.mat.emissive.setRGB(0.25 * this.glow, 0.7 * this.glow, 0.9 * this.glow);
+      this.mesh.position.copy(this.position);
+      return;
+    }
     if (this.state === 'held') {
       this.glow = Math.min(1, this.glow + dt * 4);
       this.mesh.rotation.y += dt * 0.8;
@@ -205,6 +215,7 @@ export class RunePlate {
     let rd = 3.0;
     for (const x of w.rocks) {
       if (x.state !== 'rest') continue;
+      if (x.locked) { const d = near(x); if (d < rd) { rd = d; r = x; } continue; }
       const d = near(x);
       const taken = w.level.plates.some((p) => p !== this && p.weighted && Math.hypot(x.position.x - p.position.x, x.position.z - p.position.z) < 1.3);
       if (d < rd && !taken) { rd = d; r = x; }
@@ -217,7 +228,10 @@ export class RunePlate {
       r.mesh.position.copy(r.position);
       r.glow = Math.max(r.glow, 0.6);
     }
-    this.weighted = w.rocks.some((x) => x.state === 'rest' && near(x) < 1.3);
+    const resting = w.rocks.find((x) => x.state === 'rest' && near(x) < 1.3);
+    this.weighted = !!resting;
+    // la prima roccia che si ferma sulla pietra ci resta per sempre
+    if (resting && rd <= 0.25) resting.locked = true;
     if (this.weighted && !was) {
       w.audio?.play('plateOn', { pos: this.position });
       this.light = w.lights.request({ pos: this.position.clone().add(new THREE.Vector3(0, 0.6, 0)), color: [0.4, 0.8, 1], intensity: 8, distance: 6, life: Infinity, fade: false });

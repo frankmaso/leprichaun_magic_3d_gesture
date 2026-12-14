@@ -72,6 +72,8 @@ export class HandOverlay {
 
     for (const h of this.engine.hands) {
       if (!h.present) continue;
+      // con l'indice teso la mano diventa un puntatore (disegnato dall'interfaccia)
+      if (h.pinching && this.pointerMode) continue;
       const p = h.img;
       const X = (i) => p[i * 3] * W;
       const Y = (i) => p[i * 3 + 1] * H;

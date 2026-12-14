@@ -353,7 +353,7 @@ export class Game extends EventBus {
     let best = null;
     let bd = Infinity;
     for (const r of this.rocks) {
-      if (r.state === 'held') continue;
+      if (r.state === 'held' || r.locked) continue;
       const s = this.toScreen(r.position);
       if (s.behind) continue;
       const d = Math.hypot((s.x - aim.x) * aspect, s.y - aim.y);

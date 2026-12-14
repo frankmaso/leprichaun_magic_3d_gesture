@@ -15,6 +15,7 @@ export class UI {
   constructor() {
     this.touchContainer = $('#touch');
     this.overlay = new HandOverlay($('#hands'), { hands: [], spreadReady: 0 });
+    this.overlay.pointerMode = true; // nel gioco l'indice teso diventa un puntatore
     this._sayTimer = 0;
     this._bannerTimer = 0;
     this.calibration = null;
@@ -116,6 +117,22 @@ export class UI {
     $('.s', el).textContent = sub;
     el.classList.add('show');
     this._bannerTimer = 2.6;
+  }
+
+  /**
+   * Puntatore dei gesti (indice teso): null = nascosto.
+   * @param {{x:number,y:number,progress:number,label:string,state?:string}|null} p
+   */
+  pointer(p) {
+    const el = $('#pointer');
+    if (!el) return;
+    document.body.classList.toggle('pointing', !!p);
+    if (!p) { el.className = ''; return; }
+    el.className = `show ${p.state || 'free'}`;
+    el.style.transform = `translate(${p.x * innerWidth}px, ${p.y * innerHeight}px)`;
+    el.style.setProperty('--p', String(p.progress));
+    const lab = el.querySelector('.label');
+    if (lab.textContent !== p.label) lab.textContent = p.label;
   }
 
   /** Riga di guida in alto al centro (testo vuoto = nascosta). */

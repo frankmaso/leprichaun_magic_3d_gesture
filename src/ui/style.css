@@ -142,3 +142,15 @@ body.choosing #spellbar, body.choosing #touch { opacity: .3; pointer-events: non
 /* battuta con ritratto */
 #say.speaker { display: flex; align-items: center; gap: 14px; text-align: left; font-style: normal; background: linear-gradient(90deg, rgba(8, 10, 12, .72), rgba(8, 10, 12, .35)); border: 1px solid rgba(233, 199, 123, .35); border-radius: 10px; padding: 8px 16px 8px 8px; }
 #say.speaker img { width: clamp(56px, 7vw, 84px); height: clamp(56px, 7vw, 84px); object-fit: cover; object-position: 50% 20%; border-radius: 8px; border: 1px solid var(--gold); flex: none; box-shadow: 0 0 12px rgba(0, 0, 0, .8); }
+
+/* puntatore dei gesti (indice teso) */
+#pointer { position: fixed; left: 0; top: 0; z-index: 7; pointer-events: none; display: none; --p: 0; --c: #9fe8ff; }
+#pointer.show { display: block; }
+#pointer .dot { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #fff 0 30%, var(--c) 45%, rgba(159, 232, 255, 0) 72%); box-shadow: 0 0 18px var(--c); }
+#pointer .ring { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border-radius: 50%; background: conic-gradient(var(--c) calc(var(--p) * 360deg), rgba(255, 255, 255, .18) 0); -webkit-mask: radial-gradient(circle, transparent 0 60%, #000 62% 72%, transparent 74%); mask: radial-gradient(circle, transparent 0 60%, #000 62% 72%, transparent 74%); filter: drop-shadow(0 0 6px var(--c)); opacity: .5; transition: opacity .2s; }
+#pointer.rock .ring, #pointer.plate .ring { opacity: 1; }
+#pointer.rock { --c: #ffd877; }
+#pointer.plate { --c: #7dffb0; }
+#pointer.hold .dot { width: 26px; height: 26px; left: -13px; top: -13px; }
+#pointer .label { position: absolute; left: 36px; top: -14px; white-space: nowrap; font-size: 18px; color: #fff; text-shadow: 0 2px 6px #000, 0 0 12px var(--c); }
+body.pointing #hands { opacity: .18; }
