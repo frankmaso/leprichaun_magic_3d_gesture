@@ -1,0 +1,21 @@
+{
+  "_note": "Preset di qualità. La qualità automatica scende se gli FPS restano sotto 'minFps' e sale se restano sopra 'upFps'.",
+  "auto": { "minFps": 40, "upFps": 57, "window": 3, "upWindow": 12 },
+  "presets": {
+    "high": {
+      "pixelRatio": 1.5, "shadows": true, "shadowMapSize": 2048, "bloom": true, "bloomResolution": 0.5,
+      "particles": 1.0, "grass": 1.0, "trees": 1.0, "terrainSegments": 220, "fogLayers": 4,
+      "lights": 6, "smaa": true, "detectFps": 30, "noise": true
+    },
+    "medium": {
+      "pixelRatio": 1.0, "shadows": true, "shadowMapSize": 1024, "bloom": true, "bloomResolution": 0.4,
+      "particles": 0.6, "grass": 0.55, "trees": 0.75, "terrainSegments": 160, "fogLayers": 3,
+      "lights": 4, "smaa": false, "detectFps": 24, "noise": true
+    },
+    "low": {
+      "pixelRatio": 0.8, "shadows": false, "shadowMapSize": 512, "bloom": true, "bloomResolution": 0.3,
+      "particles": 0.35, "grass": 0.25, "trees": 0.5, "terrainSegments": 100, "fogLayers": 2,
+      "lights": 3, "smaa": false, "detectFps": 15, "noise": false
+    }
+  }
+}

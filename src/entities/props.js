@@ -1,0 +1,327 @@
+import * as THREE from 'three';
+import { rockGeometry, materials } from '../world/Vegetation.js';
+import { RUNE_GLYPHS } from '../ui/HandOverlay.js';
+
+/**
+ * Oggetti interattivi: rocce sollevabili, pietre runiche (pedane),
+ * lanterna da accendere, sigillo del sentiero.
+ */
+
+let rockSeed = 500;
+
+export class LiftableRock {
+  constructor(def, world) {
+    this.id = def.id;
+    this.world = world;
+    this.radius = def.size ?? 0.6;
+    this.mass = this.radius * 3;
+    const { rockMat } = materials();
+    this.mat = rockMat.clone();
+    this.mat.emissive = new THREE.Color(0, 0, 0);
+    this.mesh = new THREE.Mesh(rockGeometry(rockSeed++, this.radius, 2), this.mat);
+    this.mesh.castShadow = this.mesh.receiveShadow = true;
+    this.position = new THREE.Vector3(def.x, 0, def.z);
+    this.position.y = world.terrain.heightAt(def.x, def.z) + this.radius * 0.6;
+    this.mesh.position.copy(this.position);
+    this.mesh.rotation.set(Math.random(), Math.random() * 6, 0);
+    this.velocity = new THREE.Vector3();
+    this.angular = new THREE.Vector3();
+    this.state = 'rest'; // rest | held | flying
+    this.glow = 0;
+    this.alive = true;
+    world.scene.add(this.mesh);
+  }
+
+  center(out = new THREE.Vector3()) {
+    return out.copy(this.position);
+  }
+
+  grab() {
+    this.state = 'held';
+    this.velocity.set(0, 0, 0);
+  }
+
+  throw(vel) {
+    this.state = 'flying';
+    this.velocity.copy(vel);
+    this.angular.set(Math.random() * 6 - 3, Math.random() * 6 - 3, Math.random() * 6 - 3);
+    this.hitSet = new Set();
+  }
+
+  drop() {
+    this.state = 'flying';
+    this.hitSet = new Set();
+  }
+
+  update(dt) {
+    const w = this.world;
+    const ground = w.terrain.heightAt(this.position.x, this.position.z) + this.radius * 0.6;
+    if (this.state === 'held') {
+      this.glow = Math.min(1, this.glow + dt * 4);
+      this.mesh.rotation.y += dt * 0.8;
+      this.mesh.rotation.x += dt * 0.3;
+    } else {
+      this.glow = Math.max(0, this.glow - dt * 1.5);
+      if (this.state === 'flying' || this.position.y > ground + 0.01 || this.velocity.lengthSq() > 0.01) {
+        this.velocity.y -= 18 * dt;
+        this.position.addScaledVector(this.velocity, dt);
+        this.mesh.rotation.x += this.angular.x * dt;
+        this.mesh.rotation.z += this.angular.z * dt;
+        if (this.position.y <= ground) {
+          this.position.y = ground;
+          const speed = this.velocity.length();
+          if (speed > 4) w.audio?.play('rockImpact', { pos: this.position, volume: Math.min(1, speed / 15) });
+          if (speed > 6) {
+            w.fx.smoke.burst(6, () => ({
+              pos: this.position.clone(), vel: new THREE.Vector3((Math.random() - 0.5) * 2, Math.random(), (Math.random() - 0.5) * 2),
+              life: 1.2, size: 0.4, sizeEnd: 1.2, color: [0.35, 0.3, 0.25], alpha: 0.4, drag: 2,
+            }));
+          }
+          this.velocity.y = Math.abs(this.velocity.y) * 0.25;
+          this.velocity.x *= 0.55;
+          this.velocity.z *= 0.55;
+          this.angular.multiplyScalar(0.6);
+          if (this.velocity.lengthSq() < 0.3) {
+            this.velocity.set(0, 0, 0);
+            this.state = 'rest';
+          }
+        }
+        // colpisce i nemici mentre vola
+        if (this.state === 'flying') {
+          const speed = this.velocity.length();
+          for (const e of w.enemies) {
+            if (!e.targetable || this.hitSet?.has(e)) continue;
+            const d = e.center().distanceTo(this.position);
+            if (d < e.radius + this.radius + 0.2 && speed > 3) {
+              this.hitSet.add(e);
+              e.damage(w.spells.def('telekinesis')?.damage ?? 30 * Math.min(1, speed / 15), this.position);
+              e.push(this.velocity.clone().setY(0).multiplyScalar(0.6 * this.mass));
+              this.velocity.multiplyScalar(0.35);
+              w.camera.shake(0.2);
+              w.audio?.play('rockImpact', { pos: this.position, volume: 1 });
+            }
+          }
+          // lanterna e altri bersagli colpibili
+          w.events.emit('projectile:move', { pos: this.position, radius: this.radius, kind: 'rock' });
+        }
+      }
+      // bordo della radura
+      const r = Math.hypot(this.position.x, this.position.z);
+      if (r > 42) { this.position.x *= 42 / r; this.position.z *= 42 / r; this.velocity.x *= -0.3; this.velocity.z *= -0.3; }
+    }
+    this.mesh.position.copy(this.position);
+    this.mat.emissive.setRGB(0.25 * this.glow, 0.7 * this.glow, 0.9 * this.glow);
+    this.mat.emissiveIntensity = 1.5;
+  }
+}
+
+function runeTexture(glyphName, color = '#ffffff') {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 14;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(128, 128, 110, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = 16;
+  ctx.beginPath();
+  for (const stroke of RUNE_GLYPHS[glyphName] || RUNE_GLYPHS.default) {
+    stroke.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(128 + x * 70, 128 + y * 70) : ctx.lineTo(128 + x * 70, 128 + y * 70)));
+  }
+  ctx.stroke();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export class RunePlate {
+  constructor(def, world) {
+    this.id = def.id;
+    this.world = world;
+    this.weighted = false;
+    this.position = new THREE.Vector3(def.x, world.terrain.heightAt(def.x, def.z), def.z);
+    const g = new THREE.Group();
+    const { rockMat } = materials();
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.15, 0.25, 24), rockMat);
+    base.position.y = 0.08;
+    base.receiveShadow = base.castShadow = true;
+    g.add(base);
+    this.runeMat = new THREE.MeshStandardMaterial({
+      map: runeTexture(def.glyph), transparent: true, color: 0x222018, emissive: new THREE.Color(0.4, 0.8, 1.0),
+      emissiveMap: runeTexture(def.glyph), emissiveIntensity: 0.25, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
+    });
+    const rune = new THREE.Mesh(new THREE.CircleGeometry(0.9, 32), this.runeMat);
+    rune.rotation.x = -Math.PI / 2;
+    rune.position.y = 0.215;
+    g.add(rune);
+    g.position.copy(this.position);
+    world.scene.add(g);
+    this.group = g;
+    this.light = null;
+    this.pulse = 0;
+  }
+
+  update(dt) {
+    const w = this.world;
+    const was = this.weighted;
+    this.weighted = w.rocks.some((r) => r.state === 'rest' && Math.hypot(r.position.x - this.position.x, r.position.z - this.position.z) < 1.2);
+    if (this.weighted && !was) {
+      w.audio?.play('plateOn', { pos: this.position });
+      this.light = w.lights.request({ pos: this.position.clone().add(new THREE.Vector3(0, 0.6, 0)), color: [0.4, 0.8, 1], intensity: 8, distance: 6, life: Infinity, fade: false });
+      w.events.emit('puzzle:changed', { id: this.id });
+    }
+    if (!this.weighted && was) {
+      if (this.light) this.light.dead = true;
+      this.light = null;
+      w.events.emit('puzzle:changed', { id: this.id });
+    }
+    this.pulse += dt;
+    const target = this.weighted ? 3.5 : 0.25 + Math.sin(this.pulse * 2) * 0.12;
+    this.runeMat.emissiveIntensity += (target - this.runeMat.emissiveIntensity) * Math.min(1, dt * 4);
+  }
+}
+
+export class Lantern {
+  constructor(def, world) {
+    this.id = def.id;
+    this.world = world;
+    this.lit = false;
+    this.radius = 0.9;
+    const y = world.terrain.heightAt(def.x, def.z) + (def.y ?? 1.2);
+    this.position = new THREE.Vector3(def.x, y, def.z);
+    const g = new THREE.Group();
+    const frame = new THREE.MeshStandardMaterial({ color: 0x24201a, roughness: 0.5, metalness: 0.7 });
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.05, 8), frame));
+    const top = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.18, 8), frame);
+    top.position.y = 0.42;
+    g.add(top);
+    for (let i = 0; i < 4; i++) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.36, 0.025), frame);
+      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      bar.position.set(Math.cos(a) * 0.15, 0.2, Math.sin(a) * 0.15);
+      g.add(bar);
+    }
+    this.glassMat = new THREE.MeshStandardMaterial({ color: 0x302820, emissive: new THREE.Color(1, 0.55, 0.2), emissiveIntensity: 0, transparent: true, opacity: 0.8, roughness: 0.2 });
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.32, 8), this.glassMat);
+    glass.position.y = 0.2;
+    g.add(glass);
+    g.position.copy(this.position);
+    g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    world.scene.add(g);
+    this.group = g;
+    this.targetable = true;
+    this.alive = true;
+    this.isPuzzleTarget = true;
+    this.offProjectile = world.events.on('projectile:move', (p) => {
+      if (!this.lit && p.kind === 'bolt' && p.pos.distanceTo(this.position) < this.radius + p.radius) this.light_();
+    });
+  }
+
+  center(out = new THREE.Vector3()) {
+    return out.copy(this.position).setY(this.position.y + 0.2);
+  }
+
+  damage() {
+    this.light_();
+  }
+
+  push() {}
+
+  light_() {
+    if (this.lit) return;
+    this.lit = true;
+    this.targetable = false;
+    const w = this.world;
+    w.lights.request({ pos: this.center(), color: [1, 0.6, 0.25], intensity: 14, distance: 10, life: Infinity, fade: false });
+    w.lights.request({ pos: this.center(), color: [1, 0.7, 0.35], intensity: 60, distance: 12, life: 0.8 });
+    w.fx.glow.burst(40, () => ({
+      pos: this.center(), vel: new THREE.Vector3((Math.random() - 0.5) * 3, Math.random() * 3, (Math.random() - 0.5) * 3),
+      life: 1.4, size: 0.1, sizeEnd: 0, color: [3, 1.6, 0.5], drag: 1.5,
+    }));
+    w.audio?.play('lanternLit', { pos: this.position });
+    w.events.emit('puzzle:changed', { id: this.id });
+  }
+
+  update(dt) {
+    const target = this.lit ? 5 + Math.sin(performance.now() * 0.011) * 0.6 : 0.04;
+    this.glassMat.emissiveIntensity += (target - this.glassMat.emissiveIntensity) * Math.min(1, dt * 5);
+  }
+}
+
+export class SealGate {
+  constructor(def, world) {
+    this.id = def.id;
+    this.world = world;
+    this.open = false;
+    this.openT = 0;
+    const g = new THREE.Group();
+    const { rockMat } = materials();
+    const y = world.terrain.heightAt(def.x, def.z);
+    g.position.set(def.x, y, def.z);
+    g.rotation.y = def.rotation ?? 0;
+    for (const s of [-1, 1]) {
+      const stone = new THREE.Mesh(new THREE.BoxGeometry(0.8, 4.2, 0.9, 2, 6, 2), rockMat);
+      const p = stone.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) * (1 - (p.getY(i) + 2.1) * 0.05) + Math.sin(i) * 0.03);
+      stone.geometry.computeVertexNormals();
+      stone.position.set(s * 2.1, 1.9, 0);
+      stone.rotation.z = s * -0.04;
+      stone.castShadow = stone.receiveShadow = true;
+      g.add(stone);
+    }
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.7, 1.0), rockMat);
+    lintel.position.y = 4.15;
+    lintel.castShadow = true;
+    g.add(lintel);
+    this.barrierMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uOpen: { value: 0 } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: /* glsl */ `
+        uniform float uTime; uniform float uOpen; varying vec2 vUv;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+        void main() {
+          vec2 uv = vUv;
+          float lines = abs(sin((uv.x * 3.0 + uv.y * 7.0) * 3.14 + uTime * 1.5)) * abs(sin((uv.x * 5.0 - uv.y * 4.0) * 3.14 - uTime));
+          float glyph = step(0.92, lines);
+          float edge = smoothstep(0.0, 0.08, uv.x) * smoothstep(1.0, 0.92, uv.x) * smoothstep(0.0, 0.05, uv.y);
+          float dissolve = step(uOpen, h(floor(uv * 40.0)) * 0.98 + uv.y * 0.02);
+          vec3 col = vec3(0.35, 0.75, 1.0) * (0.6 + glyph * 2.5);
+          float a = (0.18 + glyph * 0.5) * edge * dissolve * (1.0 - uOpen * 0.5);
+          gl_FragColor = vec4(col * 1.5, a);
+        }`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const barrier = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.8), this.barrierMat);
+    barrier.position.y = 1.9;
+    g.add(barrier);
+    this.barrier = barrier;
+    world.scene.add(g);
+    this.group = g;
+  }
+
+  openGate() {
+    if (this.open) return;
+    this.open = true;
+    const w = this.world;
+    w.audio?.play('gateOpen', { pos: this.group.position });
+    w.lights.request({ pos: this.group.position.clone().add(new THREE.Vector3(0, 2, 0)), color: [0.4, 0.8, 1], intensity: 50, distance: 14, life: 2 });
+    w.fx.glow.burst(80, () => ({
+      pos: this.group.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 3.4, Math.random() * 3.8, 0)),
+      vel: new THREE.Vector3((Math.random() - 0.5) * 1.5, 1 + Math.random() * 2, (Math.random() - 0.5) * 1.5),
+      life: 2, size: 0.08, sizeEnd: 0, color: [0.8, 1.8, 3], drag: 0.8,
+    }));
+  }
+
+  update(dt) {
+    this.barrierMat.uniforms.uTime.value += dt;
+    if (this.open && this.openT < 1) {
+      this.openT = Math.min(1, this.openT + dt * 0.5);
+      this.barrierMat.uniforms.uOpen.value = this.openT;
+      if (this.openT >= 1) this.barrier.visible = false;
+    }
+  }
+}
+
+export const INTERACTIVE_TYPES = { rock: LiftableRock, runePlate: RunePlate, lantern: Lantern };

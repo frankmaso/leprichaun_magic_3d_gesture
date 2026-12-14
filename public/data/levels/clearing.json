@@ -1,0 +1,106 @@
+{
+  "_note": "Livello descritto in dati. Coordinate in metri: x verso est, z verso sud (Alf parte a sud e guarda a nord). y si ricava dal terreno se omessa.",
+  "id": "clearing",
+  "name": { "it": "La radura dell'albero cavo", "en": "The Hollow-Tree Clearing" },
+  "seed": 1337,
+  "next": null,
+
+  "atmosphere": {
+    "sky": { "elevation": 3, "azimuth": 248, "turbidity": 8, "rayleigh": 2.2, "mieCoefficient": 0.01, "mieDirectionalG": 0.88, "exposure": 0.2, "clouds": 0.6 },
+    "hdri": null,
+    "environmentIntensity": 0.35,
+    "fog": { "color": "#34323b", "density": 0.026 },
+    "groundFog": { "color": "#7d7a86", "height": 1.4, "opacity": 0.3 },
+    "sun": { "color": "#ffa45c", "intensity": 2.4 },
+    "hemi": { "sky": "#5a6585", "ground": "#211c14", "intensity": 0.3 },
+    "lightShafts": 5,
+    "fireflies": 160,
+    "exposure": 1.0
+  },
+
+  "terrain": {
+    "size": 150,
+    "noise": { "amplitude": 0.7, "scale": 0.06 },
+    "rim": { "start": 24, "end": 48, "height": 7 },
+    "hills": [ { "x": 9, "z": -54, "radius": 26, "height": 10 } ],
+    "stream": { "points": [[-75, 12], [-30, 16], [-10, 12], [8, 15], [30, 11], [75, 15]], "width": 2.6, "depth": 0.9 },
+    "path": { "points": [[0, 26], [1, 14], [1, 4], [3, -6], [4, -16], [6, -30], [8, -44], [9, -54]], "width": 1.8 }
+  },
+
+  "vegetation": {
+    "trees": { "count": 140, "minRadius": 21, "maxRadius": 70, "avoidPath": 4.5, "avoidStream": 3 },
+    "grass": { "count": 26000, "radius": 34 },
+    "ferns": { "count": 260, "radius": 30 }
+  },
+
+  "props": [
+    { "type": "hollowTree", "id": "hollowTree", "x": -6.5, "z": -9.5, "rotation": 0.6, "scale": 1.0 },
+    { "type": "tree", "x": 14, "z": -2, "scale": 1.15 },
+    { "type": "tree", "x": -16, "z": 8, "scale": 0.95 },
+    { "type": "tree", "x": 17, "z": 9, "scale": 1.05 },
+    { "type": "boulder", "x": -6, "z": 9, "scale": 1.6 },
+    { "type": "boulder", "x": 11, "z": -12, "scale": 2.0 },
+    { "type": "boulder", "x": -12, "z": -14, "scale": 1.3 },
+    { "type": "log", "x": 6, "z": 6, "rotation": 1.2 },
+    { "type": "sealGate", "id": "pathSeal", "x": 4, "z": -16, "rotation": 0.0 }
+  ],
+
+  "interactives": [
+    { "type": "rock", "id": "rock1", "x": -4, "z": -5, "size": 0.65 },
+    { "type": "rock", "id": "rock2", "x": 6, "z": -3, "size": 0.7 },
+    { "type": "rock", "id": "rock3", "x": -3, "z": -3, "size": 0.55 },
+    { "type": "rock", "id": "rock4", "x": 9, "z": -7, "size": 0.6 },
+    { "type": "rock", "id": "rock5", "x": 4, "z": -6, "size": 0.6 },
+    { "type": "runePlate", "id": "plateWest", "x": -1, "z": -12, "glyph": "shield" },
+    { "type": "runePlate", "id": "plateEast", "x": 9, "z": -12, "glyph": "telekinesis" },
+    { "type": "lantern", "id": "hollowLantern", "x": -6.5, "z": -9.5, "y": 1.3, "inside": "hollowTree" }
+  ],
+
+  "waypoints": {
+    "start":    { "x": 0.5, "z": 24, "look": [1, 1.2, 4] },
+    "stream":   { "x": 1, "z": 18, "look": [1, 1.0, 6] },
+    "center":   { "x": 1, "z": 5, "look": [1, 1.4, -14] },
+    "gate":     { "x": 2, "z": 3, "look": [1, 1.2, -10] },
+    "pathMid":  { "x": 6, "z": -28, "look": [8, 4, -44] },
+    "hilltop":  { "x": 9, "z": -50, "look": [9, 9, -80] }
+  },
+
+  "script": [
+    { "do": "place", "at": "start" },
+    { "do": "say", "text": "intro", "time": 5 },
+    { "do": "move", "to": "stream" },
+    { "do": "say", "text": "crossStream", "time": 3 },
+    { "do": "move", "to": "center" },
+    { "do": "say", "text": "wavesStart", "time": 3 },
+    { "do": "waves", "waves": [
+      { "delay": 1.0, "spawns": [
+        { "enemy": "wisp_shade", "count": 3, "angle": [-40, 40], "distance": [15, 19], "interval": 2.2 }
+      ] },
+      { "delay": 2.5, "spawns": [
+        { "enemy": "wisp_shade", "count": 3, "angle": [-70, 70], "distance": [14, 18], "interval": 1.8 },
+        { "enemy": "shade", "count": 3, "angle": [-35, 35], "distance": [17, 20], "interval": 2.6 }
+      ] },
+      { "delay": 3.0, "spawns": [
+        { "enemy": "shade", "count": 4, "angle": [-80, 80], "distance": [15, 19], "interval": 2.0 },
+        { "enemy": "wisp_shade", "count": 4, "angle": [-60, 60], "distance": [13, 17], "interval": 1.5 },
+        { "enemy": "brute", "count": 1, "angle": [0, 0], "distance": [20, 20], "interval": 0, "startDelay": 6 }
+      ] }
+    ] },
+    { "do": "say", "text": "wavesDone", "time": 4 },
+    { "do": "move", "to": "gate" },
+    { "do": "say", "text": "puzzleHint", "time": 6 },
+    { "do": "puzzle", "id": "pathSeal", "requires": [
+      { "type": "plateWeighted", "target": "plateWest" },
+      { "type": "plateWeighted", "target": "plateEast" },
+      { "type": "lanternLit", "target": "hollowLantern" }
+    ] },
+    { "do": "say", "text": "pathOpen", "time": 4 },
+    { "do": "open", "target": "pathSeal" },
+    { "do": "move", "to": "pathMid" },
+    { "do": "move", "to": "hilltop" },
+    { "do": "say", "text": "hilltop", "time": 6 },
+    { "do": "end", "result": "victory" }
+  ],
+
+  "music": { "theme": "lament", "tempo": 60, "root": "D", "mode": "dorian", "combatLayer": true }
+}

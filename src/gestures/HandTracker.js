@@ -24,11 +24,28 @@ export class HandTracker {
 
   /** Carica il modello. onProgress riceve 0..1 (approssimato). */
   async init(onProgress = () => {}) {
-    onProgress(0.1);
+    onProgress(0.02);
+    // Il modello (~8 MB) viene scaricato con avanzamento reale, poi passato come buffer.
+    const res = await fetch(`${this.basePath}mediapipe/hand_landmarker.task`);
+    if (!res.ok) throw new Error('model-missing');
+    const total = Number(res.headers.get('content-length')) || 7.8e6;
+    const reader = res.body.getReader();
+    const chunks = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      got += value.length;
+      onProgress(0.02 + 0.78 * Math.min(1, got / total));
+    }
+    const model = new Uint8Array(got);
+    let o = 0;
+    for (const c of chunks) { model.set(c, o); o += c.length; }
     const fileset = await FilesetResolver.forVisionTasks(`${this.basePath}mediapipe/wasm`);
-    onProgress(0.4);
+    onProgress(0.9);
     const options = (delegate) => ({
-      baseOptions: { modelAssetPath: `${this.basePath}mediapipe/hand_landmarker.task`, delegate },
+      baseOptions: { modelAssetBuffer: model, delegate },
       runningMode: 'VIDEO',
       numHands: 2,
       minHandDetectionConfidence: 0.5,

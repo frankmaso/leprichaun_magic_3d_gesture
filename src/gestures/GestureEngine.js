@@ -283,10 +283,12 @@ export class GestureEngine extends EventBus {
     const win = this.config.pinch.throwWindow;
     const hist = h.history.filter((s) => t - s.t <= win + 0.05);
     if (hist.length < 2) return { vx: 0, vy: 0 };
+    // Velocità del PALMO, non del punto di pizzico: aprendo le dita il punto tra
+    // pollice e indice salta, il centro della mano no.
     const a = hist[0];
     const b = hist[hist.length - 1];
     const dt = Math.max(1e-3, b.t - a.t);
-    return { vx: (b.px - a.px) / dt, vy: (b.py - a.py) / dt };
+    return { vx: (b.x - a.x) / dt, vy: (b.y - a.y) / dt };
   }
 
   _updatePush(h, t) {

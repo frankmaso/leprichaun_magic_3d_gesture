@@ -1,0 +1,34 @@
+{
+  "_note": "Testi del racconto (SEGNAPOSTO): sostituiscili con quelli di The Leprechaun Saga. Ogni voce ha 'it' ed 'en'.",
+  "hero": { "name": "Alf" },
+  "intro": {
+    "it": "Il sole muore dietro le querce antiche. Alf stringe la lanterna: le ombre sono tornate nella radura.",
+    "en": "The sun dies behind the ancient oaks. Alf grips his lantern: the shadows have returned to the clearing."
+  },
+  "lines": {
+    "crossStream": {
+      "it": "L'acqua del ruscello è fredda. Qualcosa si muove tra le felci.",
+      "en": "The stream runs cold. Something stirs among the ferns."
+    },
+    "wavesStart": {
+      "it": "Fumo e braci. Le creature d'ombra hanno fiutato la luce.",
+      "en": "Smoke and embers. The shadow creatures have scented the light."
+    },
+    "wavesDone": {
+      "it": "Il silenzio torna, ma il sentiero verso la collina è ancora sigillato.",
+      "en": "Silence returns, yet the path to the hill is still sealed."
+    },
+    "puzzleHint": {
+      "it": "Due pietre runiche attendono un peso. E la vecchia lanterna nell'albero cavo è spenta da troppo tempo.",
+      "en": "Two rune stones await a weight. And the old lantern in the hollow tree has been dark too long."
+    },
+    "pathOpen": {
+      "it": "Le rune si accendono. Il sigillo si dissolve come nebbia al mattino.",
+      "en": "The runes kindle. The seal dissolves like mist at dawn."
+    },
+    "hilltop": {
+      "it": "Dalla collina, Alf vede il bosco stendersi all'infinito. Il viaggio è appena cominciato.",
+      "en": "From the hill, Alf sees the forest stretch without end. The journey has only begun."
+    }
+  }
+}

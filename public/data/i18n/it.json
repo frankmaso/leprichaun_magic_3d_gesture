@@ -117,5 +117,9 @@
     "simHelp": "Mano simulata: muovi il mouse; tasti 1 palmo · 2 pugno · 3 pizzico · 4 due dita · 5 indice; rotella = distanza.",
     "events": "Eventi",
     "back": "Torna al gioco"
+  },
+  "puzzle": {
+    "plateWeighted": "Appoggia una roccia sulla pietra runica",
+    "lanternLit": "Accendi la lanterna nell'albero cavo (colpo di energia)"
   }
 }

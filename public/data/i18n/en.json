@@ -117,5 +117,9 @@
     "simHelp": "Simulated hand: move the mouse; keys 1 palm · 2 fist · 3 pinch · 4 two fingers · 5 index; wheel = distance.",
     "events": "Events",
     "back": "Back to the game"
+  },
+  "puzzle": {
+    "plateWeighted": "Place a rock on the rune stone",
+    "lanternLit": "Light the lantern in the hollow tree (energy bolt)"
   }
 }

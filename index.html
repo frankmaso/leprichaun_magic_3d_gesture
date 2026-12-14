@@ -1,1 +1,146 @@
-<!doctype html><html><body>placeholder</body></html>
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0d100e" />
+  <meta name="description" content="The Leprechaun Saga – la magia di Alf, lanciata con i gesti delle mani." />
+  <title>The Leprechaun Saga</title>
+  <link rel="stylesheet" href="./src/ui/style.css" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <video id="cam" playsinline muted></video>
+  <canvas id="hands"></canvas>
+  <div id="slowmo"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="bars">
+      <div class="bar health"><span data-i18n="hud.health">Vita</span><div><i></i></div></div>
+      <div class="bar mana"><span data-i18n="hud.mana">Magia</span><div><i></i></div></div>
+    </div>
+    <div id="spellbar"></div>
+    <div id="banner"><div class="t"></div><div class="s"></div></div>
+    <div id="say"></div>
+    <ul id="objectives"></ul>
+    <button id="btnPause" aria-label="Pausa">❚❚</button>
+  </div>
+  <div id="touch"></div>
+  <div id="debug" class="hidden"></div>
+
+  <!-- Caricamento -->
+  <section id="loading" class="screen show">
+    <h1 data-i18n="title">The Leprechaun Saga</h1>
+    <div class="progress"><i></i></div>
+    <p class="label" data-i18n="loading">Caricamento…</p>
+  </section>
+
+  <!-- Menu -->
+  <section id="menu" class="screen">
+    <h1 data-i18n="title">The Leprechaun Saga</h1>
+    <h2 data-i18n="subtitle">La radura di Alf</h2>
+    <div class="buttons">
+      <button id="btnPlay" class="primary" data-i18n="menu.play">Gioca con le mani</button>
+      <button id="btnPlayNoCam" data-i18n="menu.playNoCam">Gioca senza fotocamera</button>
+      <button id="btnCalibrate" data-i18n="menu.calibrate">Calibra le mani</button>
+      <button class="btnControls" data-i18n="menu.controls">Comandi</button>
+      <button class="btnSettings" data-i18n="menu.settings">Impostazioni</button>
+      <button class="btnLang">Italiano · English</button>
+    </div>
+    <a class="small" href="./gesture-test.html" data-i18n="menu.gestureTest">Pagina di prova dei gesti</a>
+  </section>
+
+  <!-- Permesso fotocamera -->
+  <section id="cameraPrompt" class="screen">
+    <div class="card">
+      <h2 data-i18n="camera.title">Usare la fotocamera?</h2>
+      <p data-i18n-html="camera.body"></p>
+      <p class="muted" data-i18n="camera.distance"></p>
+      <p class="error hidden"></p>
+      <div class="buttons row">
+        <button id="btnCamAllow" class="primary" data-i18n="camera.allow">Attiva la fotocamera</button>
+        <button id="btnCamDeny" data-i18n="camera.deny">Gioca senza fotocamera</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Calibrazione -->
+  <section id="calibration" class="screen transparent">
+    <div class="calib-box">
+      <h2 data-i18n="calib.title">Calibrazione</h2>
+      <div class="steps"><span data-step="palm">✋</span><span data-step="fist">✊</span><span data-step="pinch">🤏</span></div>
+      <p class="instr"></p>
+      <p class="hint"></p>
+      <div class="progress"><i></i></div>
+      <button id="btnCalibSkip" data-i18n="calib.skip">Salta</button>
+    </div>
+  </section>
+
+  <!-- Pausa -->
+  <section id="pause" class="screen">
+    <h2 data-i18n="menu.paused">Pausa</h2>
+    <div class="buttons">
+      <button id="btnResume" class="primary" data-i18n="menu.resume">Riprendi</button>
+      <button class="btnControls" data-i18n="menu.controls">Comandi</button>
+      <button class="btnSettings" data-i18n="menu.settings">Impostazioni</button>
+      <button class="btnLang">Italiano · English</button>
+      <button class="btnQuit" data-i18n="menu.quit">Torna al menu</button>
+    </div>
+  </section>
+
+  <!-- Impostazioni -->
+  <section id="settings" class="screen">
+    <div class="card wide">
+      <h2 data-i18n="settings.title">Impostazioni</h2>
+      <label><span data-i18n="settings.quality">Qualità</span>
+        <select id="optQuality">
+          <option value="auto" data-i18n="settings.auto">Automatica</option>
+          <option value="high" data-i18n="settings.high">Alta</option>
+          <option value="medium" data-i18n="settings.medium">Media</option>
+          <option value="low" data-i18n="settings.low">Bassa</option>
+        </select>
+      </label>
+      <label><span data-i18n="settings.painterly">Resa pittorica</span><input type="checkbox" id="optPainterly" /></label>
+      <label><span data-i18n="settings.showCamera">Anteprima fotocamera</span><input type="checkbox" id="optCamera" /></label>
+      <label><span data-i18n="settings.debug">Debug</span><input type="checkbox" id="optDebug" /></label>
+      <label><span data-i18n="settings.music">Musica</span><input type="range" id="optMusic" min="0" max="1" step="0.05" /></label>
+      <label><span data-i18n="settings.sfx">Effetti</span><input type="range" id="optSfx" min="0" max="1" step="0.05" /></label>
+      <div class="buttons row"><button class="btnBack primary" data-i18n="menu.back">Indietro</button></div>
+    </div>
+  </section>
+
+  <!-- Comandi -->
+  <section id="controls" class="screen">
+    <div class="card wide">
+      <h2 data-i18n="controlsHelp.title">Comandi</h2>
+      <div class="cols">
+        <div><h3 data-i18n="controlsHelp.gestures"></h3>
+          <p data-i18n="controlsHelp.g_shield"></p><p data-i18n="controlsHelp.g_bolt"></p><p data-i18n="controlsHelp.g_gust"></p>
+          <p data-i18n="controlsHelp.g_tk"></p><p data-i18n="controlsHelp.g_nova"></p><p data-i18n="controlsHelp.g_rune"></p></div>
+        <div><h3 data-i18n="controlsHelp.keyboard"></h3>
+          <p data-i18n="controlsHelp.k_shield"></p><p data-i18n="controlsHelp.k_bolt"></p><p data-i18n="controlsHelp.k_gust"></p>
+          <p data-i18n="controlsHelp.k_tk"></p><p data-i18n="controlsHelp.k_nova"></p><p data-i18n="controlsHelp.k_rune"></p>
+          <p class="muted" data-i18n="controlsHelp.k_other"></p>
+          <h3 data-i18n="controlsHelp.touch"></h3><p data-i18n="controlsHelp.t_info"></p></div>
+      </div>
+      <div class="buttons row"><button class="btnBack primary" data-i18n="menu.back">Indietro</button></div>
+    </div>
+  </section>
+
+  <!-- Fine -->
+  <section id="end" class="screen">
+    <h2 class="t"></h2>
+    <p class="s"></p>
+    <div class="buttons">
+      <button id="btnRetry" class="primary" data-i18n="hud.retry">Riprova</button>
+      <button id="btnNext" class="primary hidden" data-i18n="hud.continue">Continua</button>
+      <button class="btnQuit" data-i18n="menu.quit">Torna al menu</button>
+    </div>
+  </section>
+
+  <div id="rotate"><div class="phone"></div><p data-i18n="rotate">Ruota il telefono in orizzontale</p></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
