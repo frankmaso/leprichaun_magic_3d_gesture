@@ -81,7 +81,7 @@ La radura prevede poi tre ondate di **creature d'ombra** (fumo e braci). Poi c'�
 | Scudo di luce | palmo aperto **tenuto** (dura finché lo tieni) | tieni premuto Spazio o il tasto destro | tieni premuto il pulsante |
 | Colpo di energia | **pugno**, tira indietro, **spingi** verso lo schermo (più carichi, più è forte) | tieni premuto e rilascia il clic sinistro (o F) | tieni premuto e rilascia |
 | Raffica di vento | **palmo che scorre** di lato | Q / E | pulsanti ⟵ ⟶ |
-| Telecinesi | **pizzico** su una roccia, trascina, **apri le dita** per lanciare | tieni premuto T sopra una roccia, muovi il mouse, rilascia | trascina un dito partendo da una roccia |
+| Telecinesi | **indica** una roccia con il solo indice (o fai il **pizzico**), muovi la mano, **apri la mano** per lasciarla o lanciarla: la presa resta agganciata anche se la camera legge male la posa | tieni premuto T sopra una roccia, muovi il mouse, rilascia | trascina un dito partendo da una roccia |
 | Esplosione | **pugno** tenuto un attimo, poi **apri la mano di scatto**; oppure **due mani** vicine che **si allargano** (lunga ricarica) | R | pulsante |
 | Runa dei fuochi fatui | **due dita → pugno → due dita** in sequenza | 1 | pulsante |
 
@@ -156,7 +156,7 @@ Gesti disponibili per `trigger.gesture`:
 - `hold:palm`, `hold:fist`, `hold:pinch`, `hold:two`, `hold:point` (posa tenuta)
 - `push` (pugno spinto)
 - `swipe` (palmo di lato)
-- `pinch` (pizzico e trascinamento)
+- `pinch` (presa: indice puntato o pizzico, trascinamento, rilascio aprendo la mano)
 - `spread` (due mani che si allargano)
 - `burst` (pugno che si apre di scatto)
 - `sequence:<id>`

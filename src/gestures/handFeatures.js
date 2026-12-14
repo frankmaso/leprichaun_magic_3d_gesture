@@ -53,7 +53,10 @@ export function computeFeatures(img, world, aspect = 16 / 9) {
   const px = (img[4 * 3] + img[8 * 3]) / 2;
   const py = (img[4 * 3 + 1] + img[8 * 3 + 1]) / 2;
 
-  return { curl, pinch, thumbOut, palmSize, center: { x: cx, y: cy }, pinchPoint: { x: px, y: py } };
+  // Punta dell'indice (per il gesto "indica").
+  const indexTip = { x: img[8 * 3], y: img[8 * 3 + 1] };
+
+  return { curl, pinch, thumbOut, palmSize, center: { x: cx, y: cy }, pinchPoint: { x: px, y: py }, indexTip };
 }
 
 /** Normalizza un rapporto di estensione in 0 (chiuso) … 1 (disteso). */

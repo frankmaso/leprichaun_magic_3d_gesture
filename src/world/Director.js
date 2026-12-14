@@ -195,7 +195,8 @@ export class Director {
   /** Come gioca la persona adesso: gesti, tastiera e mouse o touch. */
   _inputMode() {
     if (document.body.classList.contains('touch')) return 'touch';
-    if (this.game.tracker && !this.game.input?.mouseActive) return 'gesture';
+    const handSeen = this.game.gestureEngine?.hands.some((h) => h.present);
+    if ((this.game.tracker || handSeen) && !this.game.input?.mouseActive) return 'gesture';
     return 'keyboard';
   }
 

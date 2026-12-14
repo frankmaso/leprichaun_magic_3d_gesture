@@ -75,7 +75,7 @@
     "g_shield": "Palmo aperto tenuto → Scudo",
     "g_bolt": "Pugno, tira indietro, spingi verso lo schermo → Colpo",
     "g_gust": "Palmo che scorre di lato → Vento",
-    "g_tk": "Pizzico, trascina, apri le dita → Telecinesi",
+    "g_tk": "Indica una roccia col solo indice (o pizzico), muovi la mano, apri la mano per lasciarla → Telecinesi",
     "g_nova": "Pugno, poi apri la mano di scatto (o due mani che si allargano) → Esplosione",
     "g_rune": "Due dita → Pugno → Due dita → Runa",
     "k_shield": "Tieni premuto Spazio o tasto destro → Scudo",
@@ -130,17 +130,17 @@
   },
   "guide": {
     "grab": {
-      "gesture": "① Pietre runiche {n}/{total} — Solleva una roccia: punta la mano su una roccia con la freccia e unisci pollice e indice (pizzico)",
+      "gesture": "① Pietre runiche {n}/{total} — Solleva una roccia: punta il solo INDICE (altre dita chiuse) verso una roccia con la freccia",
       "keyboard": "① Pietre runiche {n}/{total} — Solleva una roccia: metti il mouse su una roccia con la freccia e tieni premuto T",
       "touch": "① Pietre runiche {n}/{total} — Solleva una roccia: appoggia il dito su una roccia con la freccia"
     },
     "carry": {
-      "gesture": "② Tieni il pizzico e porta la roccia verso la pietra runica con la freccia",
+      "gesture": "② Muovi la mano e porta la roccia sulla pietra runica con la freccia: la roccia resta agganciata",
       "keyboard": "② Tieni premuto T e porta il mouse sulla pietra runica con la freccia",
       "touch": "② Trascina la roccia sulla pietra runica con la freccia"
     },
     "drop": {
-      "gesture": "③ La pietra lampeggia: apri le dita, la roccia si appoggia da sola",
+      "gesture": "③ La pietra lampeggia: APRI LA MANO, la roccia si appoggia da sola",
       "keyboard": "③ La pietra lampeggia: rilascia T, la roccia si appoggia da sola",
       "touch": "③ La pietra lampeggia: solleva il dito, la roccia si appoggia da sola"
     },

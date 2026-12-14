@@ -133,8 +133,9 @@ export class HandOverlay {
 
       // presa del pizzico
       if (h.pinching) {
-        const px = f.pinchPoint.x * W;
-        const py = f.pinchPoint.y * H;
+        const gp = h.grabMode === 'point' ? f.indexTip : f.pinchPoint;
+        const px = gp.x * W;
+        const py = gp.y * H;
         ctx.globalAlpha = 0.9;
         ctx.strokeStyle = POSE_COLORS.pinch;
         ctx.lineWidth = scale * 0.005;

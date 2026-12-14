@@ -8,6 +8,7 @@
   "push": { "window": 0.4, "growth": 0.16, "maxChargeTime": 1.4, "pullFull": 0.2, "cooldown": 0.5 },
   "swipe": { "window": 0.35, "minDistance": 0.22, "cooldown": 0.7 },
   "pinch": { "throwWindow": 0.15 },
+  "grab": { "poses": ["point", "pinch"], "openRelease": 0.7, "releaseTime": 0.12 },
   "spread": { "window": 0.9, "startMax": 0.5, "minDelta": 0.25, "readyTime": 0.25, "cooldown": 1.5, "openMin": 0.35 },
   "burst": { "minFist": 0.3, "window": 0.4, "openMin": 0.75, "cooldown": 1.5 },
   "sequenceWindow": 3.0,

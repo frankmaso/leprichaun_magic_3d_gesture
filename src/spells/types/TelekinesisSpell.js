@@ -20,27 +20,41 @@ export class TelekinesisSpell extends BaseSpell {
       if (this.rock || !this.canCast()) return;
       const rock = w.pickRock(p.aim, this.def.grabRadius);
       if (!rock) {
-        w.events.emit('spell:fizzle', { id: this.def.id });
+        // nessuna roccia sotto il dito: la cerca mentre la mano si muove
+        this.seeking = { source: p.source };
         return;
       }
-      this.pay();
-      this.rock = rock;
-      rock.grab();
-      this.active = true;
-      this.depth = THREE.MathUtils.clamp(rock.position.distanceTo(w.camera3.position), this.def.holdDistance[0], this.def.holdDistance[1]);
-      this.grabAim = { ...p.aim };
-      this.light = w.lights.request({ pos: rock.position, color: this.def.color, intensity: 10, distance: 7, life: Infinity, follow: rock.mesh, fade: false });
-      this.loop = w.audio?.loop('tkLoop');
-      this.announce(p.aim);
-      this._setTarget(p.aim);
+      this._grab(rock, p);
     } else if (phase === 'update') {
-      if (this.rock) this._setTarget(p.aim);
+      if (this.seeking && p.aim) {
+        const rock = w.pickRock(p.aim, this.def.grabRadius);
+        if (rock && this.canCast()) { this.seeking = null; this._grab(rock, p); }
+      } else if (this.rock) this._setTarget(p.aim);
     } else if (phase === 'end' || phase === 'fire') {
+      if (this.seeking) {
+        if (this.seeking.source !== 'gesture') w.events.emit('spell:fizzle', { id: this.def.id });
+        this.seeking = null;
+      }
       if (!this.rock) return;
       this._release(p.velocity || { x: 0, y: 0 });
     } else if (phase === 'cancel') {
+      this.seeking = null;
       if (this.rock) this._release({ x: 0, y: 0 });
     }
+  }
+
+  _grab(rock, p) {
+    const w = this.world;
+    this.pay();
+    this.rock = rock;
+    rock.grab();
+    this.active = true;
+    this.depth = THREE.MathUtils.clamp(rock.position.distanceTo(w.camera3.position), this.def.holdDistance[0], this.def.holdDistance[1]);
+    this.grabAim = { ...p.aim };
+    this.light = w.lights.request({ pos: rock.position, color: this.def.color, intensity: 10, distance: 7, life: Infinity, follow: rock.mesh, fade: false });
+    this.loop = w.audio?.loop('tkLoop');
+    this.announce(p.aim);
+    this._setTarget(p.aim);
   }
 
   _setTarget(aim) {

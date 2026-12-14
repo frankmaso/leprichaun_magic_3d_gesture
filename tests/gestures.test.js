@@ -99,6 +99,25 @@ test('Telecinesi: pizzico → trascina → apri le dita (lancio con velocità)',
   assert.ok(end[0].vx > 0.3, `vx ${end[0].vx}`);
 });
 
+test('Presa con l\'indice: indica → trascina; pugno o letture incerte non la interrompono; mano aperta la chiude', () => {
+  const e = new GestureEngine();
+  const hands = (t) => {
+    if (t < 0.5) return [{ pose: 'point', x: 0.4, y: 0.5, scale: 0.15 }];
+    if (t < 0.9) return [{ pose: 'fist', x: 0.4 + (t - 0.5), y: 0.5, scale: 0.15 }];   // la camera legge "pugno"
+    if (t < 1.2) return [{ pose: 'two', x: 0.8, y: 0.5, scale: 0.15 }];                // poi "due dita"
+    if (t < 1.4) return [{ pose: 'point', x: 0.8, y: 0.5, scale: 0.15 }];
+    return [{ pose: 'palm', x: 0.8, y: 0.5, scale: 0.15 }];
+  };
+  const ev = run(e, 2.2, hands);
+  assert.equal(ev.filter((x) => x.type === 'pinch:start').length, 1);
+  const end = ev.filter((x) => x.type === 'pinch:end');
+  assert.equal(end.length, 1);
+  assert.ok(end[0].t > 1.4, `rilasciata troppo presto: ${end[0].t}`);
+  // durante la presa niente colpo né esplosione; dopo, la mano aperta non alza lo scudo
+  assert.equal(ev.filter((x) => x.type === 'push' || x.type === 'burst').length, 0);
+  assert.equal(ev.filter((x) => x.type === 'pose:start' && x.pose === 'palm').length, 0);
+});
+
 test('Due mani che si allargano → spread', () => {
   const e = new GestureEngine();
   const hands = (t) => {

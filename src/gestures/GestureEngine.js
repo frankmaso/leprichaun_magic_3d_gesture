@@ -14,6 +14,8 @@ import { classifyPose, DEFAULT_CALIBRATION } from './PoseClassifier.js';
  *  push {hand,strength,x,y}                             (pugno spinto verso la fotocamera)
  *  swipe {hand,dir,speed,x,y}                           (palmo che scorre di lato)
  *  pinch:start / pinch:move {hand,x,y} · pinch:end {hand,x,y,vx,vy}
+ *      (presa: indice puntato o pizzico; resta attiva qualunque posa legga la camera
+ *       finché la mano non si apre davvero)
  *  spread {strength,x,y}                                (due mani che si allargano)
  *  burst {hand,x,y}                                     (pugno che si apre di scatto: esplosione a una mano)
  *  sequence:progress {id,step,total} · sequence {id}    (rune: pose in fila)
@@ -32,6 +34,7 @@ export const DEFAULT_GESTURE_CONFIG = {
   push: { window: 0.4, growth: 0.16, maxChargeTime: 1.4, pullFull: 0.2, cooldown: 0.5 },
   swipe: { window: 0.35, minDistance: 0.22, cooldown: 0.7 },
   pinch: { throwWindow: 0.15 },
+  grab: { poses: ['point', 'pinch'], openRelease: 0.7, releaseTime: 0.12 },
   spread: { window: 0.9, startMax: 0.5, minDelta: 0.25, readyTime: 0.25, cooldown: 1.5, openMin: 0.35 },
   burst: { minFist: 0.3, window: 0.4, openMin: 0.75, cooldown: 1.5 },
   sequences: [],
@@ -81,7 +84,7 @@ export class GestureEngine extends EventBus {
     super();
     this.config = { ...DEFAULT_GESTURE_CONFIG, ...config };
     this.config.holdTime = { ...DEFAULT_GESTURE_CONFIG.holdTime, ...(config.holdTime || {}) };
-    for (const k of ['filter', 'push', 'swipe', 'pinch', 'spread', 'burst']) {
+    for (const k of ['filter', 'push', 'swipe', 'pinch', 'grab', 'spread', 'burst']) {
       this.config[k] = { ...DEFAULT_GESTURE_CONFIG[k], ...(config[k] || {}) };
     }
     this.calibration = { ...DEFAULT_CALIBRATION, ...calibration };
@@ -210,7 +213,10 @@ export class GestureEngine extends EventBus {
     this._updateBurst(h, raw, openness, t);
 
     // --- Conferma delle pose tenute ---
-    if (h.blockPose && raw !== h.blockPose) h.blockPose = null;
+    // il blocco del palmo finisce solo quando la mano si richiude davvero
+    // (non per un fotogramma incerto durante l'apertura)
+    if (h.blockPose === 'palm' && openness < 0.45) h.blockPose = null;
+    else if (h.blockPose && h.blockPose !== 'palm' && raw !== h.blockPose && raw !== 'none') h.blockPose = null;
     if (raw !== h.candidate) {
       h.candidate = raw;
       h.candidateSince = t;
@@ -225,7 +231,8 @@ export class GestureEngine extends EventBus {
         if (h.mismatchSince < 0) h.mismatchSince = t;
         if (t - h.mismatchSince > cfg.graceTime) this._endPose(h, t);
       }
-      if (h.candidate === h.blockPose) h.holdProgress = 0;
+      // mentre si tiene una roccia, la mano aperta serve solo a lasciarla (niente scudo)
+      if (h.candidate === h.blockPose || (h.pinching && h.candidate === 'palm')) h.holdProgress = 0;
       else if (h.candidate !== 'none' && h.holdProgress >= 1) this._startPose(h, h.candidate, t);
     } else {
       h.mismatchSince = -1;
@@ -234,9 +241,7 @@ export class GestureEngine extends EventBus {
 
     this._updatePush(h, t);
     this._updateSwipe(h, t, aspect);
-    if (h.pinching) {
-      this.emit('pinch:move', { hand: h.id, x: f.pinchPoint.x, y: f.pinchPoint.y });
-    }
+    if (h.pinching) this._updateGrab(h, openness, t);
   }
 
   _speed(h, window, aspect) {
@@ -256,11 +261,14 @@ export class GestureEngine extends EventBus {
     h.mismatchSince = -1;
     const f = h.features;
     this.emit('pose:start', { hand: h.id, pose, x: f.center.x, y: f.center.y });
-    if (pose === 'pinch') {
+    if (!h.pinching && this.config.grab.poses.includes(pose)) {
       h.pinching = true;
-      this.emit('pinch:start', { hand: h.id, x: f.pinchPoint.x, y: f.pinchPoint.y });
+      h.grabMode = pose;
+      h.grabOpenSince = -1;
+      const p = this._grabPoint(h);
+      this.emit('pinch:start', { hand: h.id, x: p.x, y: p.y });
     }
-    if (pose === 'fist') {
+    if (pose === 'fist' && !h.pinching) {
       const fs = h.fist;
       if (t >= fs.cooldownUntil) {
         fs.active = true;
@@ -276,15 +284,40 @@ export class GestureEngine extends EventBus {
   _endPose(h, t) {
     const pose = h.pose;
     if (pose === 'none') return;
-    if (pose === 'pinch' && h.pinching) {
-      h.pinching = false;
-      const v = this._pinchVelocity(h, t);
-      const last = h.history[h.history.length - 1];
-      this.emit('pinch:end', { hand: h.id, x: last?.px ?? 0.5, y: last?.py ?? 0.5, vx: v.vx, vy: v.vy });
-    }
     h.pose = 'none';
     h.mismatchSince = -1;
     this.emit('pose:end', { hand: h.id, pose });
+  }
+
+  /** Punto della presa: punta dell'indice, o il punto tra pollice e indice nel pizzico. */
+  _grabPoint(h) {
+    const f = h.features;
+    return h.grabMode === 'pinch' ? f.pinchPoint : f.indexTip;
+  }
+
+  /** Presa in corso: segue la mano; finisce solo quando la mano si apre davvero. */
+  _updateGrab(h, openness, t) {
+    const cfg = this.config.grab;
+    if (openness >= cfg.openRelease) {
+      if (h.grabOpenSince < 0) h.grabOpenSince = t;
+      if (t - h.grabOpenSince >= cfg.releaseTime) {
+        this._endGrab(h, t);
+        h.blockPose = 'palm'; // la mano aperta per lasciare non alza lo scudo
+        return;
+      }
+    } else {
+      h.grabOpenSince = -1;
+    }
+    const p = this._grabPoint(h);
+    this.emit('pinch:move', { hand: h.id, x: p.x, y: p.y });
+  }
+
+  _endGrab(h, t) {
+    if (!h.pinching) return;
+    h.pinching = false;
+    const v = this._pinchVelocity(h, t);
+    const p = this._grabPoint(h);
+    this.emit('pinch:end', { hand: h.id, x: p.x, y: p.y, vx: v.vx, vy: v.vy });
   }
 
   _pinchVelocity(h, t) {
@@ -343,6 +376,7 @@ export class GestureEngine extends EventBus {
   _updateBurst(h, raw, openness, t) {
     const cfg = this.config.burst;
     const b = h.burst;
+    if (h.pinching) { b.fistSince = -1; return; } // mentre si tiene una roccia niente esplosioni
     if (raw === 'fist') {
       if (b.fistSince < 0) b.fistSince = t;
       b.lastFist = t;
@@ -460,6 +494,7 @@ export class GestureEngine extends EventBus {
   }
 
   _loseHand(h, t) {
+    this._endGrab(h, t);
     this._endPose(h, t);
     h.present = false;
     h.candidate = 'none';
