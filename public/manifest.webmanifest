@@ -1,0 +1,16 @@
+{
+  "name": "Leprechaun Saga - Lancio del Magic",
+  "short_name": "Leprechaun Saga",
+  "description": "La magia si lancia con i gesti delle mani davanti alla webcam.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#071009",
+  "theme_color": "#0d100e",
+  "lang": "it",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
