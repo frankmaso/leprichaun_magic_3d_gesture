@@ -16,6 +16,7 @@ import { ThirdPersonCamera } from '../camera/ThirdPersonCamera.js';
 import { SpellSystem } from '../spells/SpellSystem.js';
 import { InputManager, KeyboardMouseInput, TouchInput, GestureInput } from '../input/InputManager.js';
 import { t } from '../i18n/i18n.js';
+import { ChoiceSystem } from '../world/ChoiceSystem.js';
 
 function ringTexture() {
   const c = document.createElement('canvas');
@@ -80,6 +81,8 @@ export class Game extends EventBus {
     this.input = new InputManager(data.spells.spells);
     this.input.on('action', (a) => this._onAction(a));
     this.keyboard = new KeyboardMouseInput(this.input, canvas);
+    this.choice = new ChoiceSystem(this);
+    this._swallow = new Set();
     this.touch = new TouchInput(this.input, ui.touchContainer, canvas, t);
 
     addEventListener('resize', () => this.resize());
@@ -213,8 +216,11 @@ export class Game extends EventBus {
     this.paused = false;
     this.ui.showEnd(null);
     const from = this.director.checkpoint;
+    const old = this.director;
     this.director = new Director(this, this.level, this.data.lore, this.data.enemies.enemies);
     this.director.checkpoint = from;
+    this.director.program = old.program; // mantiene la strada scelta ai bivi
+    this.director.choices = old.choices;
     this.director.run(from);
   }
 
@@ -251,6 +257,16 @@ export class Game extends EventBus {
     if (a.ui === 'debug') return this.setDebug(!this.debug);
     if (a.ui === 'painterly') return this.setPainterly(!this.painterly);
     if (!this.spells || !this.canCast()) return;
+    // durante un bivio le azioni servono solo a scegliere la runa
+    if (this.choice?.choosing) {
+      if (a.phase === 'start' && a.spell) this._swallow.add(a.spell);
+      return this.choice.handleAction(a);
+    }
+    // ignora il seguito (rilascio, lancio) di un'azione iniziata durante la scelta
+    if (this._swallow.has(a.spell)) {
+      if (a.phase === 'fire' || a.phase === 'end' || a.phase === 'cancel') this._swallow.delete(a.spell);
+      return;
+    }
     this.spells.handle(a);
     if (a.phase === 'start' && a.spell === 'telekinesis' && !this.spells.isActive('telekinesis')) this.audio.play('fizzle');
   }
@@ -352,7 +368,7 @@ export class Game extends EventBus {
     this.touch.update();
 
     // il tempo rallenta mentre si prepara un incantesimo
-    const preparing = this.state === 'playing' && (this.input.preparing || this.spells?.preparing);
+    const preparing = this.state === 'playing' && !this.choice.choosing && (this.input.preparing || this.spells?.preparing);
     this.timeScale = damp(this.timeScale, preparing ? 0.35 : 1, 8, realDt);
     const dt = this.paused ? 0 : realDt * this.timeScale;
     this.ui.setSlowMo(preparing && !this.paused);
@@ -366,6 +382,7 @@ export class Game extends EventBus {
         this.spells.update(dt);
         for (const e of this.enemies) e.update(dt);
         if (this.enemies.some((e) => !e.alive)) this.enemies = this.enemies.filter((e) => e.alive);
+        this.choice.update(realDt);
         this.emit('tick', dt);
         if (this.alf.health <= 0) this.gameOver();
       }

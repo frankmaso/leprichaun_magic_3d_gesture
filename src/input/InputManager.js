@@ -36,6 +36,11 @@ export class InputManager extends EventBus {
     else this.preparingSources.delete(source);
   }
 
+  /** Il mouse si è mosso negli ultimi 3 s (per la scelta "a permanenza" ai bivi). */
+  get mouseActive() {
+    return performance.now() - (this.mouseMovedAt ?? -1e9) < 3000;
+  }
+
   get preparing() {
     return this.preparingSources.size > 0;
   }
@@ -186,6 +191,7 @@ export class KeyboardMouseInput {
   }
 
   _setMouse(e) {
+    if (e.pointerType !== 'touch' && !e.sourceCapabilities?.firesTouchEvents) this.input.mouseMovedAt = performance.now();
     this.input.mouse.x = e.clientX / innerWidth;
     this.input.mouse.y = e.clientY / innerHeight;
     const t = performance.now() / 1000;

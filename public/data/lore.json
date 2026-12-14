@@ -1,6 +1,8 @@
 {
   "_note": "Testi del racconto (SEGNAPOSTO): sostituiscili con quelli di The Leprechaun Saga. Ogni voce ha 'it' ed 'en'.",
-  "hero": { "name": "Alf" },
+  "hero": {
+    "name": "Alf"
+  },
   "intro": {
     "it": "Il sole muore dietro le querce antiche. Alf stringe la lanterna: le ombre sono tornate nella radura.",
     "en": "The sun dies behind the ancient oaks. Alf grips his lantern: the shadows have returned to the clearing."
@@ -29,6 +31,34 @@
     "hilltop": {
       "it": "Dalla collina, Alf vede il bosco stendersi all'infinito. Il viaggio è appena cominciato.",
       "en": "From the hill, Alf sees the forest stretch without end. The journey has only begun."
+    },
+    "forkChoice": {
+      "it": "Due sentieri si separano tra le felci.",
+      "en": "Two trails part among the ferns."
+    },
+    "pathTree": {
+      "it": "Verso l'albero cavo",
+      "en": "Toward the hollow tree"
+    },
+    "pathStream": {
+      "it": "Lungo il ruscello",
+      "en": "Along the stream"
+    },
+    "treeLore": {
+      "it": "La quercia cava respira ancora. Dentro, una lanterna spenta aspetta la luce di un lepricauno.",
+      "en": "The hollow oak still breathes. Within, a dark lantern awaits a leprechaun's light."
+    },
+    "treeAmbush": {
+      "it": "Le ombre sorvegliano l'albero!",
+      "en": "Shadows guard the tree!"
+    },
+    "streamLore": {
+      "it": "Alf beve dall'acqua argentata. Il ruscello ricorda i vecchi incantesimi e gli rende le forze.",
+      "en": "Alf drinks the silver water. The stream remembers the old spells and restores his strength."
+    },
+    "streamBlessing": {
+      "it": "Benedizione del ruscello",
+      "en": "Blessing of the stream"
     }
   }
 }

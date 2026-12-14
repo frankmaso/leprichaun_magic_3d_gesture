@@ -65,7 +65,14 @@ Il gioco usa percorsi relativi (`base: './'` in `vite.config.js`), quindi funzio
 ## 3. Come si gioca
 
 Alf avanza da solo da un punto all'altro: le mani servono solo per la magia.
-La radura prevede tre ondate di **creature d'ombra** (fumo e braci). Poi c'è un **enigma**: due rocce da posare sulle pietre runiche con la telecinesi e la lanterna nell'albero cavo da accendere con un colpo di energia. Risolto l'enigma, il sigillo si dissolve e il sentiero sale sulla collina.
+Ai **bivi** compaiono a terra due o tre rune luminose, una per strada. Per scegliere:
+- **mano**: tienila sopra una runa finché l'anello si riempie (circa 1 s);
+- **mouse**: clicca la runa (o tienici sopra il puntatore);
+- **touch**: tocca la runa;
+- **tastiera**: 1 / 2 / 3, oppure ← / → e Invio.
+
+Nella radura, dopo il ruscello, si sceglie tra l'**albero cavo** (lore sulla lanterna e un piccolo agguato) e la **riva del ruscello** (lore e vita e magia ricaricate).
+La radura prevede poi tre ondate di **creature d'ombra** (fumo e braci). Poi c'è un **enigma**: due rocce da posare sulle pietre runiche con la telecinesi e la lanterna nell'albero cavo da accendere con un colpo di energia. Risolto l'enigma, il sigillo si dissolve e il sentiero sale sulla collina.
 
 | Incantesimo | Gesto (fotocamera) | Tastiera e mouse | Touch |
 |---|---|---|---|
@@ -208,6 +215,10 @@ Passi dello script disponibili:
 | `open` | `{ "do": "open", "target": "pathSeal" }` |
 | `wait` | `{ "do": "wait", "time": 2 }` |
 | `end` | `{ "do": "end", "result": "victory" }` |
+| `choose` | `{ "do": "choose", "id": "fork", "prompt": "forkChoice", "options": [ { "id": "tree", "label": "pathTree", "rune": "tree", "toward": "westGlade", "color": [1, 0.7, 0.4], "then": [ …passi… ] } ] }` |
+| `restore` | `{ "do": "restore", "health": 100, "mana": 100, "banner": "streamBlessing" }` |
+
+Con `choose` i passi `then` dell'opzione scelta vengono eseguiti subito dopo il bivio, poi lo script riprende. Dentro `then` puoi usare qualsiasi passo, anche ondate o un altro bivio. `toward` è il punto del percorso verso cui si orienta la runa, `rune` è un simbolo di `RUNE_GLYPHS` (`src/ui/HandOverlay.js`), `label` e `prompt` sono chiavi di `lore.json` o testi `{ "it": …, "en": … }`. La scelta fatta resta in `director.choices` e viene emessa come evento `choice`: è il punto da cui partire per far cambiare il seguito della storia in base alle scelte.
 
 Per un passo nuovo aggiungi un metodo `step_<nome>` in `src/world/Director.js`. Per un tipo di oggetto nuovo aggiungi un costruttore in `PROP_BUILDERS` (`src/world/Level.js`) o in `INTERACTIVE_TYPES` (`src/entities/props.js`).
 

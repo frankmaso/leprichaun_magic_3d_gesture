@@ -121,5 +121,11 @@
   "puzzle": {
     "plateWeighted": "Appoggia una roccia sulla pietra runica",
     "lanternLit": "Accendi la lanterna nell'albero cavo (colpo di energia)"
+  },
+  "choice": {
+    "title": "Un bivio",
+    "hint": "Scegli la strada: clicca o tocca una runa, oppure tasti 1–2 (←/→ e Invio)",
+    "hintHand": "Tieni la mano sopra una runa finché l'anello si riempie",
+    "prompt": "Scegli una strada"
   }
 }

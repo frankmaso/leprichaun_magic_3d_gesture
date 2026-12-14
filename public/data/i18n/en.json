@@ -121,5 +121,11 @@
   "puzzle": {
     "plateWeighted": "Place a rock on the rune stone",
     "lanternLit": "Light the lantern in the hollow tree (energy bolt)"
+  },
+  "choice": {
+    "title": "A fork in the path",
+    "hint": "Choose your way: click or tap a rune, or press 1–2 (←/→ and Enter)",
+    "hintHand": "Hold your hand over a rune until its ring fills",
+    "prompt": "Choose a path"
   }
 }

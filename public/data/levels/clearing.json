@@ -59,6 +59,8 @@
   "waypoints": {
     "start":    { "x": 0.5, "z": 24, "look": [1, 1.2, 4] },
     "stream":   { "x": 1, "z": 18, "look": [1, 1.0, 6] },
+    "westGlade": { "x": -4, "z": 6, "look": [-6.5, 2, -9.5] },
+    "eastBank": { "x": 8, "z": 11, "look": [8, 0.5, 14] },
     "center":   { "x": 1, "z": 5, "look": [1, 1.4, -14] },
     "gate":     { "x": 2, "z": 3, "look": [1, 1.2, -10] },
     "pathMid":  { "x": 6, "z": -28, "look": [8, 4, -44] },
@@ -70,6 +72,22 @@
     { "do": "say", "text": "intro", "time": 5 },
     { "do": "move", "to": "stream" },
     { "do": "say", "text": "crossStream", "time": 3 },
+    { "do": "say", "text": "forkChoice", "time": 3, "wait": 1 },
+    { "do": "choose", "id": "fork", "prompt": "forkChoice", "options": [
+      { "id": "tree", "label": "pathTree", "rune": "tree", "toward": "westGlade", "color": [1.0, 0.72, 0.38], "then": [
+        { "do": "move", "to": "westGlade" },
+        { "do": "say", "text": "treeLore", "time": 5 },
+        { "do": "say", "text": "treeAmbush", "time": 2.5, "wait": 1 },
+        { "do": "waves", "waves": [
+          { "delay": 0.8, "spawns": [ { "enemy": "wisp_shade", "count": 2, "angle": [-40, 40], "distance": [12, 15], "interval": 1.6 } ] }
+        ] }
+      ] },
+      { "id": "stream", "label": "pathStream", "rune": "water", "toward": "eastBank", "color": [0.5, 0.85, 1.0], "then": [
+        { "do": "move", "to": "eastBank" },
+        { "do": "say", "text": "streamLore", "time": 5 },
+        { "do": "restore", "banner": "streamBlessing", "color": [0.5, 0.85, 1.0] }
+      ] }
+    ] },
     { "do": "move", "to": "center" },
     { "do": "say", "text": "wavesStart", "time": 3 },
     { "do": "waves", "waves": [

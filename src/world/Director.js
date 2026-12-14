@@ -6,7 +6,10 @@ import { t, loc } from '../i18n/i18n.js';
  * Esegue lo "script" del livello (campo "script" nel JSON), un passo alla volta.
  * Passi disponibili:
  *  place {at} · say {text,time} · move {to} · waves {waves:[…]} ·
- *  puzzle {id, requires:[…]} · open {target} · wait {time} · end {result}
+ *  puzzle {id, requires:[…]} · open {target} · wait {time} · end {result} ·
+ *  choose {id, prompt, options:[{id, label, rune, toward, then:[…passi]}]} · restore {health, mana}
+ * Con "choose" il giocatore sceglie la strada: i passi "then" dell'opzione scelta
+ * vengono inseriti subito dopo il bivio, poi lo script continua normalmente.
  * Per un passo nuovo: aggiungi un metodo "step_<nome>" che restituisce una Promise.
  */
 export class Director {
@@ -20,12 +23,16 @@ export class Director {
     this.cancelled = false;
     this.checkpoint = 0;
     this.enemyId = 0;
+    /** Copia dello script: i bivi vi inseriscono i passi della strada scelta. */
+    this.program = [...level.def.script];
+    /** Scelte fatte: id del bivio → id dell'opzione. */
+    this.choices = {};
   }
 
   async run(from = 0) {
     this.running = true;
     this.cancelled = false;
-    const steps = this.level.def.script;
+    const steps = this.program;
     for (this.index = from; this.index < steps.length; this.index++) {
       if (this.cancelled) return;
       const s = steps[this.index];
@@ -39,6 +46,7 @@ export class Director {
 
   cancel() {
     this.cancelled = true;
+    this.game.choice?.cancel();
     this._wake?.();
   }
 
@@ -171,6 +179,37 @@ export class Director {
     gate?.openGate();
     this.game.ui.banner(t('hud.pathOpen'));
     await this.wait(2.5);
+  }
+
+  async step_choose(s) {
+    const g = this.game;
+    const i = await g.choice.open(s);
+    if (this.cancelled) return;
+    const opt = s.options[i];
+    this.choices[s.id] = opt.id;
+    const steps = opt.then ?? (opt.toward ? [{ do: 'move', to: opt.toward }] : []);
+    this.program.splice(this.index + 1, 0, ...steps);
+  }
+
+  async step_restore(s) {
+    const g = this.game;
+    const alf = g.alf;
+    alf.health = Math.min(alf.maxHealth, alf.health + (s.health ?? alf.maxHealth));
+    alf.mana = Math.min(alf.maxMana, alf.mana + (s.mana ?? alf.maxMana));
+    const c = s.color ?? [0.5, 0.9, 1];
+    const p = alf.position;
+    g.fx.glow.burst(60, (k) => {
+      const a = (k / 60) * Math.PI * 2;
+      return {
+        pos: new THREE.Vector3(p.x + Math.cos(a) * 0.9, p.y + 0.1, p.z + Math.sin(a) * 0.9),
+        vel: new THREE.Vector3(-Math.cos(a) * 0.4, 1.2 + Math.random() * 1.5, -Math.sin(a) * 0.4),
+        life: 1.4, size: 0.1, sizeEnd: 0, color: c.map((v) => v * 2.6), drag: 0.8,
+      };
+    });
+    g.lights.request({ pos: p.clone().setY(p.y + 1), color: c, intensity: 14, distance: 7, life: 1.5 });
+    g.audio.play('lanternLit');
+    if (s.banner) g.ui.banner(loc(this.lore.lines?.[s.banner] ?? s.banner));
+    await this.wait(s.wait ?? 1.2);
   }
 
   async step_end(s) {
