@@ -153,6 +153,35 @@ export function rockTextures(size = 256) {
   return res;
 }
 
+/** Lamelle radiali e macchie chiare sulla parte alta del cappello. */
+export function mushroomTexture() {
+  if (cache.has('mushroom')) return cache.get('mushroom');
+  const c = canvas(256);
+  const ctx = c.getContext('2d');
+  const rand = mulberry32(812);
+  const gradient = ctx.createLinearGradient(0, 0, 0, 256);
+  gradient.addColorStop(0, '#ffb379');
+  gradient.addColorStop(0.35, '#a62613');
+  gradient.addColorStop(0.5, '#ffc371');
+  gradient.addColorStop(0.6, '#ffd79c');
+  gradient.addColorStop(1, '#392036');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = '#ffeda9';
+  for (let i = 0; i < 38; i++) {
+    const y = 12 + rand() * 81;
+    const r = 1 + rand() * 3;
+    ctx.beginPath();
+    ctx.ellipse(rand() * 256, y, r, r * y / 30, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(111,39,12,0.3)';
+  for (let x = 0; x < 256; x += 4) ctx.fillRect(x, 130, 1, 55);
+  const tex = toTexture(c);
+  cache.set('mushroom', tex);
+  return tex;
+}
+
 /** Cartoncino di foglie con trasparenza (per le chiome degli alberi). */
 export function leafCardTexture(size = 256, seed = 3, palette = 'oak') {
   const key = `leaf-${seed}-${palette}`;
@@ -162,7 +191,7 @@ export function leafCardTexture(size = 256, seed = 3, palette = 'oak') {
   const rand = mulberry32(seed);
   const pals = {
     oak: [[44, 60, 30], [70, 86, 38], [96, 104, 44], [120, 100, 46]],
-    fern: [[40, 70, 34], [62, 94, 44], [80, 110, 52]],
+    fern: [[36, 104, 78], [64, 144, 90], [126, 179, 84]],
   };
   const pal = pals[palette] || pals.oak;
   const n = palette === 'fern' ? 0 : 520;
@@ -200,7 +229,11 @@ export function leafCardTexture(size = 256, seed = 3, palette = 'oak') {
         const col = pal[(i + (s > 0 ? 1 : 0)) % pal.length];
         ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
         ctx.beginPath();
-        ctx.ellipse(x + s * w * 0.5, y - size * 0.01, w * 0.5, size * 0.016, s * -0.25, 0, Math.PI * 2);
+        const tip = y - w * 0.48;
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + s * w * 0.48, y - w * 0.08, x + s * w, tip);
+        ctx.quadraticCurveTo(x + s * w * 0.32, y - w * 0.42, x, y);
+        ctx.closePath();
         ctx.fill();
       }
     }

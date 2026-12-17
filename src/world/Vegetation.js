@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mulberry32, polylineDistance } from '../core/math.js';
-import { barkTextures, leafCardTexture, rockTextures } from './ProcTextures.js';
+import { barkTextures, leafCardTexture, mushroomTexture, rockTextures } from './ProcTextures.js';
 import { windify } from './Wind.js';
 
 /**
@@ -143,7 +143,7 @@ export function buildForest(terrain, def, props, quality, seed) {
   let tries = 0;
   while (placements.flat().length < count && tries++ < count * 20) {
     const a = rand() * Math.PI * 2;
-    const r = def.minRadius + Math.sqrt(rand()) * (def.maxRadius - def.minRadius);
+    const r = def.minRadius + rand() * (def.maxRadius - def.minRadius);
     const x = Math.cos(a) * r;
     const z = Math.sin(a) * r;
     if (Math.abs(x) > terrain.def.size / 2 - 3 || Math.abs(z) > terrain.def.size / 2 - 3) continue;
@@ -175,9 +175,49 @@ export function buildForest(terrain, def, props, quality, seed) {
     leafInst.computeBoundingSphere();
     group.add(barkInst, leafInst);
   });
+  group.add(buildMushrooms(terrain, placements.flat(), seed));
   // tronchi per le collisioni (gli alberi bloccano solo le rocce lanciate)
   group.userData.colliders = placements.flat().map((p) => ({ x: p.x, z: p.z, r: 0.6 * p.s }));
   return group;
+}
+
+/** Famiglie di funghi ai piedi degli alberi e lungo i margini del sentiero. */
+function buildMushrooms(terrain, trees, seed) {
+  const rand = mulberry32(seed + 513);
+  const patches = trees.filter(p => Math.hypot(p.x, p.z) < 30);
+  for (let z = -32; z < 28; z += 2 + rand() * 3) {
+    const x = terrain.path?.reduce((best, point) =>
+      Math.abs(point[1] - z) < Math.abs(best[1] - z) ? point : best)[0] ?? 0;
+    patches.push({ x: x + (rand() > 0.5 ? 1 : -1) * (2.8 + rand() * 3), z });
+  }
+  // Il profilo include lamelle, orlo luminoso e cappello.
+  const profile = [[0.08,-0.05],[0.06,0.12],[0.04,0.31],[0.19,0.27],[0.24,0.25],[0.22,0.30],[0.15,0.42],[0.07,0.47],[0,0.48]];
+  const geo = new THREE.LatheGeometry(profile.map(([x,y]) => new THREE.Vector2(x,y)), 12);
+  const map = mushroomTexture();
+  const material = new THREE.MeshStandardMaterial({
+    map, emissiveMap: map, emissive: 0xffc696, emissiveIntensity: 0.68, roughness: 0.75,
+  });
+  const mesh = new THREE.InstancedMesh(geo, material, patches.length * 7);
+  const plant = new THREE.Object3D();
+  let count = 0;
+  for (const patch of patches) {
+    const cx = patch.x + (patch.s ? 1.1 * patch.s : 0);
+    const cz = patch.z + (patch.s ? 0.75 : 0);
+    const size = 0.53 + rand() * 0.61;
+    for (let i = 0; i < 7; i++) {
+      const angle = i * 2.4;
+      const x = cx + Math.cos(angle) * i * 0.16;
+      const z = cz + Math.sin(angle) * i * 0.16;
+      if (terrain.pathMask(x, z) > 0.16 || terrain.streamInfo(x, z).distance < 2) continue;
+      plant.position.set(x, terrain.heightAt(x, z), z);
+      plant.rotation.set(rand() * 0.4 - 0.2, angle, rand() * 0.5 - 0.25);
+      plant.scale.setScalar(size * (1 - i * 0.11));
+      plant.updateMatrix();
+      mesh.setMatrixAt(count++, plant.matrix);
+    }
+  }
+  mesh.count = count;
+  return mesh;
 }
 
 /** Albero cavo: tronco enorme con un'apertura, cima spezzata, radici. */
@@ -340,7 +380,7 @@ export function buildGrass(terrain, def, quality, seed) {
   const rand = mulberry32(seed + 77);
   const blade = new THREE.BufferGeometry();
   // filo d'erba a 3 segmenti (7 vertici)
-  const w = 0.035;
+  const w = 0.021;
   const verts = [-w, 0, 0, w, 0, 0, -w * 0.75, 0.16, 0.01, w * 0.75, 0.16, 0.01, -w * 0.45, 0.32, 0.03, w * 0.45, 0.32, 0.03, 0, 0.48, 0.06];
   const idx = [0, 1, 2, 2, 1, 3, 2, 3, 4, 4, 3, 5, 4, 5, 6];
   blade.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
@@ -356,7 +396,7 @@ export function buildGrass(terrain, def, quality, seed) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvH = position.y / 0.48;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vH;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(0.10, 0.13, 0.06), vec3(0.42, 0.45, 0.2), vH);');
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(0.07, 0.18, 0.16), vec3(0.65, 0.82, 0.48), vH);');
   };
   windify(mat, 'position.y * 2.0');
   const n = Math.round(def.count * quality.grass);
@@ -379,7 +419,7 @@ export function buildGrass(terrain, def, quality, seed) {
     q.setFromEuler(e);
     m.compose(new THREE.Vector3(x, terrain.heightAt(x, z) - 0.02, z), q, new THREE.Vector3(s, s * (0.6 + rand() * 0.9) * (pm > 0.1 ? 0.5 : 1), s));
     inst.setMatrixAt(k, m);
-    col.setHSL(0.17 + rand() * 0.07, 0.35 + rand() * 0.2, 0.42 + rand() * 0.25);
+    col.setHSL(0.20 + rand() * 0.16, 0.35 + rand() * 0.2, 0.42 + rand() * 0.25);
     inst.setColorAt(k, col);
     k++;
   }

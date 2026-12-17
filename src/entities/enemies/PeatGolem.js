@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { Creature } from './Creature.js';
 import { mulberry32, fbm } from '../../core/math.js';
-import { rockGeometry } from '../../world/Vegetation.js';
+import { groundImpact } from '../../world/Wind.js';
+import { PeatRig } from './PeatRig.js';
 
 /**
  * GIGANTE DI TORBA — ammasso di torba bagnata, muschio e pietre, con funghi
@@ -43,78 +44,19 @@ function peatMaterial() {
 
 export class PeatGolem extends Creature {
   _build() {
-    const H = this.def.height ?? 3;
-    const s = H / 3;
-    const mat = peatMaterial().clone();
-    this.mat = mat;
-    const add = (geo, x, y, z, parent = this.root) => {
-      const m = new THREE.Mesh(geo, mat);
-      m.position.set(x * s, y * s, z * s);
-      m.castShadow = true;
-      m.receiveShadow = true;
-      parent.add(m);
-      return m;
-    };
-    this.body = new THREE.Group();
-    this.root.add(this.body);
-    add(lumpGeometry(this.id * 7 + 1, 1.0 * s), 0, 1.25, 0, this.body).scale.set(1.15, 1.05, 0.95);
-    add(lumpGeometry(this.id * 7 + 2, 0.75 * s), 0, 2.05, 0.15, this.body).scale.set(1.2, 0.8, 1);
-    add(lumpGeometry(this.id * 7 + 3, 0.42 * s), 0, 2.6, 0.45, this.body);
-    for (const side of [-1, 1]) add(lumpGeometry(this.id * 7 + 4 + side, 0.5 * s), side * 0.5, 0.35, 0, this.body).scale.set(1, 0.9, 1.1);
-    // pietre incastrate
-    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x6a6860, roughness: 0.9 });
-    const rand = mulberry32(this.id * 31 + 5);
-    for (let i = 0; i < 6; i++) {
-      const a = rand() * Math.PI * 2;
-      const st = new THREE.Mesh(rockGeometry(this.id * 13 + i, 0.18 * s + rand() * 0.15 * s, 1), stoneMat);
-      st.position.set(Math.sin(a) * 0.95 * s, (0.9 + rand() * 1.3) * s, Math.cos(a) * 0.8 * s);
-      st.castShadow = true;
-      this.body.add(st);
-    }
-    // braccia: catene di zolle
-    this.arms = [-1, 1].map((side) => {
-      const g = new THREE.Group();
-      g.position.set(side * 1.0 * s, 2.15 * s, 0.1 * s);
-      add(lumpGeometry(this.id * 7 + 10 + side, 0.42 * s), side * 0.15, -0.35, 0, g);
-      add(lumpGeometry(this.id * 7 + 12 + side, 0.36 * s), side * 0.25, -0.95, 0.1, g);
-      add(lumpGeometry(this.id * 7 + 14 + side, 0.48 * s), side * 0.3, -1.55, 0.2, g);
-      this.body.add(g);
-      return g;
-    });
-    // funghi luminosi e nucleo
-    const glow = new THREE.Color(...(this.def.color ?? [0.5, 1, 0.4]));
-    this.fungi = new THREE.Mesh(new THREE.SphereGeometry(0.05 * s, 6, 4), new THREE.MeshBasicMaterial({ color: glow.clone().multiplyScalar(3) }));
-    const fungiGroup = new THREE.Group();
-    for (let i = 0; i < 18; i++) {
-      const a = rand() * Math.PI * 2;
-      const f = this.fungi.clone();
-      f.position.set(Math.sin(a) * (0.9 + rand() * 0.2) * s, (0.6 + rand() * 1.8) * s, Math.cos(a) * (0.8 + rand() * 0.2) * s);
-      f.scale.setScalar(0.6 + rand());
-      fungiGroup.add(f);
-    }
-    this.body.add(fungiGroup);
-    this.core = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.world.sprites.soft, color: glow.clone().multiplyScalar(4), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.4 }));
-    this.core.position.set(0, 1.55 * s, 0.95 * s);
-    this.core.scale.setScalar(0.7 * s);
-    this.body.add(this.core);
-    this.eyes = [-1, 1].map((side) => {
-      const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.world.sprites.soft, color: glow.clone().multiplyScalar(6), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-      e.scale.setScalar(0.16 * s);
-      e.position.set(side * 0.15 * s, 2.65 * s, 0.85 * s);
-      this.body.add(e);
-      return e;
-    });
+    this.mat = peatMaterial().clone();
+    this.rig = new PeatRig(this);
+    this.held = new THREE.Mesh(lumpGeometry(this.id, 0.32, 2), this.mat);
+    this.held.position.set(0, -0.29, 0.28);
+    this.held.visible = false;
+    this.rig.limbs[1].hand.add(this.held);
     this.coreAt = { position: new THREE.Vector3() };
     this.light = this.world.lights.request({ pos: this.position, color: this.def.color, intensity: 0, distance: 6, life: Infinity, follow: this.coreAt, fade: false });
     this.clods = [];
+    this.closing = false;
     this.attackTimer = this.def.attackCooldown * 0.6;
     this.root.scale.setScalar(0.01);
     this._offGust = this.world.events.on('gust', (g) => this._onGust(g));
-  }
-
-  center(out = new THREE.Vector3()) {
-    if (this.spriteVis) return super.center(out);
-    return this.core.getWorldPosition(out);
   }
 
   _emerge(k) {
@@ -127,6 +69,13 @@ export class PeatGolem extends Creature {
     }
   }
 
+  update(dt) {
+    // I proiettili in volo avanzano prima di staccare la nuova zolla.
+    this.rig.updateDebris(dt);
+    this._updateClods(dt);
+    super.update(dt);
+  }
+
   _think(dt, ctx) {
     const d = this.def;
     const w = this.world;
@@ -134,7 +83,9 @@ export class PeatGolem extends Creature {
     switch (this.state) {
       case 'approach': {
         const near = ctx.dist < d.slamRange;
-        this.steer(ctx, dt, { keep: near ? 0 : d.throwRange * 0.7, sway: 0.2 });
+        // Dopo la prima zolla avanza fino a portata di pugno.
+        const keep = this.closing || near ? d.slamRange * 0.63 : d.throwRange * 0.7;
+        this.steer(ctx, dt, { keep, sway: 0.2 });
         if (this.attackTimer <= 0) {
           if (near) {
             this.setState('slamWindup');
@@ -143,7 +94,6 @@ export class PeatGolem extends Creature {
             this.setState('throwWindup');
           }
         }
-        if (!near && ctx.dist < d.slamRange + 1.5) this.steer(ctx, dt, { keep: 0, speed: d.speed * 0.5 });
         break;
       }
       case 'throwWindup': {
@@ -172,12 +122,14 @@ export class PeatGolem extends Creature {
   }
 
   _hand() {
-    return this.arms[1].children[2].getWorldPosition(new THREE.Vector3());
+    return this.held.getWorldPosition(new THREE.Vector3());
   }
 
   _throw(ctx) {
     const w = this.world;
     w.audio?.play('mudThrow', { pos: this.position });
+    this.rig.update(this, 0);
+    this.closing = true;
     const from = this._hand();
     const hp = ctx.hero.position;
     // mira dove sarà l'eroe (camminando)
@@ -224,8 +176,9 @@ export class PeatGolem extends Creature {
     const hero = w.alf.position.clone().setY(w.alf.position.y + 0.9);
     this.clods = this.clods.filter((c) => {
       c.age += dt;
-      c.vel.y -= c.g * dt;
       c.mesh.position.addScaledVector(c.vel, dt);
+      c.mesh.position.y -= 0.5 * c.g * dt * dt;
+      c.vel.y -= c.g * dt;
       c.mesh.rotation.x += dt * 4;
       c.mesh.rotation.z += dt * 3;
       const p = c.mesh.position;
@@ -258,33 +211,33 @@ export class PeatGolem extends Creature {
 
   _slam(ctx) {
     const w = this.world;
+    this.rig.update(this, 0);
     this.setState('stuck');
     w.audio?.play('slam', { pos: this.position });
     w.camera.shake(0.6);
-    const at = this.position.clone().addScaledVector(ctx.toHero, 1.6 * (this.def.height / 3));
-    w.post?.shock?.(at, { strength: 0.6 });
-    this._splat(at.setY(at.y + 0.2), 2.2);
+    const at = new THREE.Vector3();
+    for (const { hand } of this.rig.limbs) {
+      const fist = hand.getWorldPosition(new THREE.Vector3());
+      fist.y = w.terrain.heightAt(fist.x, fist.z) + 0.08;
+      this._splat(fist, 1.4);
+      at.addScaledVector(fist, 0.5);
+    }
+    this.rig.scatter(at);
+    groundImpact(at);
+    w.post?.shock?.(at, { maxRadius: 0.6, amplitude: 0.065, speed: 1.45 });
+    w.fx.smoke.burst(18, () => ({ pos: at.clone(), vel: new THREE.Vector3(Math.random() * 6 - 3, 2, Math.random() * 6 - 3),
+      life: 0.85, size: 0.3, sizeEnd: 1.2, color: [0.2, 0.16, 0.11], gravity: 3, alpha: 0.52 }));
     if (ctx.dist < this.def.slamRange + 0.8) this.hitHero(this.def.slamDamage, { shake: 0.8 });
     this.makeVulnerable(this.def.stuckTime);
   }
 
-  _updateVisual(dt, ctx) {
-    const t = this.time;
-    this._updateClods(dt);
-    const tw = this.state === 'throwWindup' ? Math.min(1, this.stateTime / this.def.throwWindup) : 0;
-    const sw = this.state === 'slamWindup' ? Math.min(1, this.stateTime / this.def.slamWindup) : 0;
-    const stuck = this.state === 'stuck' ? 1 : 0;
-    // braccio destro indietro per il lancio; entrambi in alto per lo schianto
-    this.arms[1].rotation.x = -tw * 2.4 - sw * 2.6 + stuck * 1.1 + Math.sin(t * 1.4) * 0.05;
-    this.arms[0].rotation.x = -sw * 2.6 + stuck * 1.1 + Math.sin(t * 1.4 + 1) * 0.05;
-    this.body.rotation.x = -sw * 0.18 + stuck * 0.35 + Math.sin(t * 0.8) * 0.02;
-    this.body.position.y = this.state === 'approach' ? Math.abs(Math.sin(t * 2.2)) * 0.05 : 0;
+  _updateVisual(dt) {
+    this.rig.update(this, dt);
+    const tw = this.state === 'throwWindup' ? this.anticipation() : 0;
+    const sw = this.state === 'slamWindup' ? this.anticipation() : 0;
     const exposed = this.vulnerable > 0 ? 1 : 0;
-    const pulse = 0.5 + 0.5 * Math.sin(t * (exposed ? 9 : 2.5));
-    this.core.material.opacity = 0.25 + exposed * 0.65 + pulse * 0.15 + this.hitFlash * 0.4;
-    this.core.scale.setScalar((0.55 + exposed * 0.5 + tw * 0.2) * (this.def.height / 3));
-    this.mat.emissive.setRGB(this.hitFlash * 0.4, this.hitFlash * 0.35, this.hitFlash * 0.25);
-    this.eyes.forEach((e) => { e.material.opacity = 0.7 + sw * 0.3 + pulse * 0.1; });
+    this.held.visible = tw > 0;
+    this.held.scale.setScalar(Math.min(1, tw * 3));
     this.center(this.coreAt.position);
     this.light.intensity = (this.state === 'dying' ? 0 : 1.5 + exposed * 7 + sw * 4) * (this.def.sprite?.lightScale ?? 1);
     // nel lancio, una zolla si forma nella mano
@@ -303,7 +256,11 @@ export class PeatGolem extends Creature {
   _onDestroy() {
     this.light.dead = true;
     this._offGust?.();
-    for (const c of this.clods) this.world.scene.remove(c.mesh);
+    this.rig.dispose();
+    for (const c of this.clods) {
+      this.world.scene.remove(c.mesh);
+      c.mesh.geometry.dispose();
+    }
     this.clods = [];
   }
 }

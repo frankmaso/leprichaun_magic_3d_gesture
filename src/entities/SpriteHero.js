@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Alf } from './Alf.js';
 import { damp } from '../core/math.js';
 import { deformPlane, applyDeform } from '../fx/spriteDeform.js';
@@ -94,6 +95,7 @@ export class SpriteHero extends Alf {
     this.orb.scale.setScalar(0.25);
     this.castPoint.add(this.orb);
     this.castPoint.position.set(...(def.castPoint ?? [0.3, 1.0, 0.3]));
+    if (def.staff) this._buildStaff();
 
     // luce di riempimento davanti all'eroe (al posto della lanterna di Alf)
     this.lanternLight = new THREE.PointLight(new THREE.Color(...(def.fillLight ?? [1, 0.75, 0.5])), 2.2, 6, 2);
@@ -139,6 +141,49 @@ export class SpriteHero extends Alf {
     this.sprite.customDepthMaterial.needsUpdate = true;
   }
 
+  _buildStaff() {
+    this.grip = new THREE.Group();
+    this.grip.position.set(-0.33, 0.86, 0.06);
+    this.root.add(this.grip);
+    const shaft = new THREE.CylinderGeometry(0.026, 0.016, 1.32, 9);
+    shaft.translate(0, -0.17, 0);
+    const forks = [-1, 1].map(side => {
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.4, 0), new THREE.Vector3(side * 0.065, 0.54, 0.025 * side),
+        new THREE.Vector3(side * 0.075, 0.63, 0), new THREE.Vector3(side * 0.04, 0.71, -0.03),
+      ]);
+      return new THREE.TubeGeometry(curve, 10, 0.014, 6);
+    });
+    const wood = new THREE.Mesh(mergeGeometries([shaft, ...forks]),
+      new THREE.MeshStandardMaterial({ color: 0x77411d, roughness: 0.75 }));
+    const bands = [0.06, 0.1, 0.38, 0.42, -0.75].map(y =>
+      new THREE.CylinderGeometry(0.031, 0.031, 0.024, 10).translate(0, y, 0));
+    const gold = new THREE.Mesh(mergeGeometries(bands),
+      new THREE.MeshStandardMaterial({ color: 0xffc66b, roughness: 0.31, metalness: 0.55 }));
+    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8),
+      new THREE.MeshStandardMaterial({ color: 0x754127, roughness: 0.8 }));
+    this.grip.add(wood, gold, glove, this.castPoint);
+    this.sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.064, 1, 12),
+      new THREE.MeshStandardMaterial({ color: 0x253449, roughness: 0.93 }));
+    this.shoulder = new THREE.Vector3(-0.2, 1.03, 0);
+    this.sleeveAxis = new THREE.Vector3(0, 1, 0);
+    this.armDirection = new THREE.Vector3();
+    this.root.add(this.sleeve);
+    const leather = new THREE.MeshStandardMaterial({ color: 0x522d1b, roughness: 0.78 });
+    this.boots = [-1, 1].map(side => {
+      const boot = new THREE.Mesh(new THREE.CapsuleGeometry(0.071, 0.11, 4, 8), leather);
+      boot.rotation.x = Math.PI / 2;
+      boot.position.x = side * 0.115;
+      this.root.add(boot);
+      return boot;
+    });
+    this.castPoint.position.set(0, 0.6, 0);
+    this.crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.052),
+      new THREE.MeshStandardMaterial({ color: 0x68ceff, emissive: 0x39baff, roughness: 0.18 }));
+    this.crystal.scale.y = 1.7;
+    this.castPoint.add(this.crystal);
+  }
+
   _animate(dt, walk, t) {
     if (!this.views) return;
     const cam = this.camera;
@@ -169,7 +214,24 @@ export class SpriteHero extends Alf {
     // respiro, passo, slancio nel lancio
     const step = Math.sin(t * 7);
     const bob = Math.abs(step) * 0.045 * walk + Math.sin(t * 1.6) * 0.005;
+    if (this.grip) {
+      this.grip.position.set(-0.33 - power * 0.09, 0.86 + bob + power * 0.26, 0.06 + power * 0.28);
+      this.grip.rotation.set(0.09 - step * walk * 0.24 + c.arm * 0.88, 0, 0.09 + c.both * 0.26);
+      this.sleeve.position.lerpVectors(this.grip.position, this.shoulder, 0.5);
+      this.sleeve.scale.y = this.shoulder.distanceTo(this.grip.position);
+      this.armDirection.subVectors(this.shoulder, this.grip.position).normalize();
+      this.sleeve.quaternion.setFromUnitVectors(this.sleeveAxis, this.armDirection);
+      for (const boot of this.boots) {
+        const phase = Math.sign(boot.position.x);
+        boot.position.y = 0.069 + 0.084 * Math.max(0, phase * Math.cos(t * 7)) * walk;
+        boot.position.z = 0.04 + phase * step * 0.164 * walk;
+      }
+      this.crystal.rotation.y = t * 1.6;
+      this.crystal.material.emissiveIntensity = 1 + power * 4;
+    }
     this.sprite.position.y = bob;
+    this.sprite.rotation.y = step * 0.13 * walk - c.arm * 0.24;
+    this.sprite.rotation.x = power * -0.05 + this.hurtFlash * 0.12;
     this.sprite.rotation.z = step * 0.03 * walk + Math.sin(t * 0.9) * 0.008 - power * 0.03;
     // deformazione: la veste ondeggia di più camminando, si schiaccia nel passo e prima del lancio
     const d = this.deform;
@@ -182,6 +244,15 @@ export class SpriteHero extends Alf {
     const breathe = 1 + Math.sin(t * 1.6) * 0.008 * (1 - walk);
     const sx = (this.views[this.view].mirror ? -1 : 1) * Math.max(0.02, this.flip) * (1 + c.both * 0.04);
     this.sprite.scale.set(sx, breathe * (1 + power * 0.02), 1);
+    // Appoggio alternato degli stivali e inerzia del bordo del mantello.
+    const pos = this.sprite.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const hem = 1 - THREE.MathUtils.smoothstep(pos.getY(i), 0.04, 0.63);
+      const foot = Math.tanh(x * 16) * step * this.stride;
+      pos.setZ(i, hem * (0.13 * foot + 0.045 * Math.sin(t * 4 + x * 7)) - x * x * 0.48);
+    }
+    pos.needsUpdate = true;
 
     // bagliore
     const pulse = 0.5 + 0.5 * Math.sin(t * 5);
@@ -191,6 +262,7 @@ export class SpriteHero extends Alf {
     this.lanternLight.intensity = 2.0 + Math.sin(t * 2.3) * 0.15;
 
     // colpito: lampo rosso e tremolio
+    this.sprite.position.x = 0;
     if (this.hurtFlash > 0) {
       this.hurtFlash = Math.max(0, this.hurtFlash - dt * 2.5);
       this.sprite.position.x = Math.sin(t * 60) * 0.03 * this.hurtFlash;

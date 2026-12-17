@@ -47,8 +47,9 @@ export class WispsSpell extends BaseSpell {
       }
       let want;
       if (orbit || !s.target) {
-        const a = s.phase + s.age * 3;
-        want = this.alf.position.clone().add(new THREE.Vector3(Math.cos(a) * 1.4, 1.3 + Math.sin(s.age * 4 + s.phase) * 0.3, Math.sin(a) * 1.4));
+        const a = s.phase + s.age * 3 + 0.19 * Math.sin(s.phase + s.age * 4);
+        const radius = 1.35 + 0.32 * Math.sin(2 * a + s.age);
+        want = this.alf.position.clone().add(new THREE.Vector3(Math.cos(a) * radius, 1.3 + Math.sin(s.age * 4 + s.phase) * 0.42, Math.sin(a) * radius));
         s.vel.lerp(want.sub(s.pos).multiplyScalar(5), Math.min(1, dt * 6));
       } else {
         want = s.target.center().sub(s.pos).normalize().multiplyScalar(this.def.speed);
@@ -56,6 +57,7 @@ export class WispsSpell extends BaseSpell {
       }
       s.pos.addScaledVector(s.vel, dt);
       s.sprite.position.copy(s.pos);
+      s.sprite.scale.setScalar(0.32 + 0.075 * Math.sin(s.age * 11 + s.phase));
       if (Math.random() < dt * 30 * w.quality.particles) {
         w.fx.glow.spawn({ pos: s.pos.clone(), vel: BaseSpell.rnd(0.2), life: 0.6, size: 0.07, sizeEnd: 0, color: this.hdr(2) });
       }

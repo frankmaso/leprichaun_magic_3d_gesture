@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { wind } from './Wind.js';
 import { waterNormal } from './ProcTextures.js';
 
 /**
@@ -40,7 +41,8 @@ export function buildStream(terrain) {
 
   const n = waterNormal();
   const mat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(0x1e2a26),
+    color: new THREE.Color(0x286978),
+    emissive: 0x10363d,
     roughness: 0.08,
     metalness: 0,
     transmission: 0,
@@ -55,8 +57,12 @@ export function buildStream(terrain) {
   const uniforms = { uTime: { value: 0 } };
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uniforms.uTime;
+    shader.uniforms.uWalker = wind.uWalker;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vStreamXZ;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStreamXZ = position.xz;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime;')
+      .replace('#include <common>', '#include <common>\nuniform float uTime; uniform vec3 uWalker; varying vec2 vStreamXZ;')
       .replace(
         '#include <normal_fragment_maps>',
         `vec3 n1 = texture2D(normalMap, vNormalMapUv * vec2(1.0, 1.0) + vec2(0.0, -uTime * 0.35)).xyz * 2.0 - 1.0;
@@ -69,6 +75,10 @@ export function buildStream(terrain) {
         '#include <opaque_fragment>',
         `// bordi più trasparenti, dove l'acqua è bassa
          float edge = smoothstep(0.0, 0.22, vNormalMapUv.x) * smoothstep(1.0, 0.78, vNormalMapUv.x);
+         float distanceToFeet = length(vStreamXZ - uWalker.xz);
+         float ripple = sin(distanceToFeet * 15.0 - uTime * 6.0);
+         float fade = 1.0 - smoothstep(0.2, 2.4, distanceToFeet);
+         outgoingLight += vec3(0.26, 0.65, 0.78) * smoothstep(0.8, 1.0, ripple) * fade;
          diffuseColor.a *= mix(0.25, 1.0, edge);
          #include <opaque_fragment>`
       );

@@ -205,15 +205,20 @@ export class Bramble extends Creature {
     }
   }
 
-  _updateVisual(dt) {
+  _updateVisual(dt, ctx) {
     const t = this.time;
     this.heart.getWorldPosition(this.heartWorld.position);
     const wind = this.state === 'windup' ? Math.min(1, this.stateTime / 1.0) : 0;
     const strike = this.state === 'strike' ? 1 - Math.min(1, this.stateTime / 0.5) : 0;
+    const snap = THREE.MathUtils.smoothstep(wind, 0.74, 1) + THREE.MathUtils.smoothstep(strike, 0, 0.92);
     this.arms.forEach((a, i) => {
       const side = i ? 1 : -1;
-      a.rotation.x = -wind * 1.6 + strike * 0.9 + Math.sin(t * 1.3 + i) * 0.08;
-      a.rotation.z = side * (0.1 + wind * 0.5) + Math.sin(t * 0.9 + i * 2) * 0.05;
+      const whip = a.children[0];
+      whip.visible = !this.spriteVis || wind > 0 || strike > 0;
+      const charge = wind * (1 - snap);
+      a.rotation.set(-charge * 1.8 - snap * 0.99, -side * snap * 0.2, side * (0.1 + charge * 0.65));
+      const reach = Math.min(ctx.dist, this.def.attackRange * 1.2) / (this.def.height * 0.74);
+      a.scale.set(1, 1 + snap * (reach - 1), 1 + snap * (reach - 1));
     });
     this.body.rotation.x = Math.sin(t * 1.1) * 0.03 - wind * 0.1 + strike * 0.12;
     // placche: si aprono quando è vulnerabile
@@ -225,6 +230,7 @@ export class Bramble extends Creature {
     const pulse = 0.5 + 0.5 * Math.sin(t * (this.vulnerable > 0 ? 10 : 3));
     const exposed = this.plates[0].open;
     this.heart.material.emissiveIntensity = 1.5 + exposed * 4 + pulse + this.hitFlash * 6;
+    this.heartGlow.visible = !this.spriteVis || exposed > 0.05;
     this.heartGlow.material.opacity = 0.15 + exposed * 0.7 + this.hitFlash * 0.3;
     this.heartGlow.scale.setScalar((0.5 + exposed * 0.6 + pulse * 0.1) * this.root.scale.x);
     this.heartLight.intensity = (this.state === 'dying' ? 0 : 1 + exposed * 8) * (this.def.sprite?.lightScale ?? 1);

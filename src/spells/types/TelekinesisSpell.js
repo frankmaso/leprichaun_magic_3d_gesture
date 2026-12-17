@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseSpell } from './BaseSpell.js';
+import { runeTexture } from '../../entities/props.js';
 import { t } from '../../i18n/i18n.js';
 
 const HOVER_GRAB = 0.5;   // secondi sopra una roccia per afferrarla (gesti)
@@ -17,6 +18,13 @@ export class TelekinesisSpell extends BaseSpell {
     this.rock = null;
     this.targetPos = new THREE.Vector3();
     this.depth = 8;
+    this.sigil = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
+      map: runeTexture('telekinesis'), color: new THREE.Color(...def.color),
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    }));
+    this.sigil.rotation.x = -Math.PI / 2;
+    this.sigil.visible = false;
+    world.scene.add(this.sigil);
   }
 
   handle(phase, p) {
@@ -176,6 +184,7 @@ export class TelekinesisSpell extends BaseSpell {
     const w = this.world;
     const rock = this.rock;
     this.rock = null;
+    this.sigil.visible = false;
     this.active = false;
     if (this.light) this.light.dead = true;
     this.loop?.stop();
@@ -224,6 +233,7 @@ export class TelekinesisSpell extends BaseSpell {
   update(dt) {
     super.update(dt);
     this._updatePointer(dt);
+    this.sigil.visible = !!this.rock;
     if (!this.rock) return;
     const w = this.world;
     const r = this.rock;
@@ -233,6 +243,10 @@ export class TelekinesisSpell extends BaseSpell {
     const delta = target.sub(r.position);
     r.velocity.copy(delta.multiplyScalar(8));
     r.position.addScaledVector(r.velocity, dt);
+    this.sigil.scale.setScalar(r.radius * 3.8);
+    this.sigil.position.copy(r.position);
+    this.sigil.position.y -= r.radius * 0.7;
+    this.sigil.rotation.z += dt * 1.3;
     this.alf.mana -= this.def.manaPerSecond * dt;
     if (this.alf.mana <= 0) { this.alf.mana = 0; this._release({ x: 0, y: 0 }); return; }
     // filo di luce dalla mano alla roccia

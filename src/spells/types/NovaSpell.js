@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseSpell } from './BaseSpell.js';
-import { triggerGust } from '../../world/Wind.js';
+import { groundImpact } from '../../world/Wind.js';
 
 /** Esplosione ad area: anello di luce che si espande, onda d'urto, lunga ricarica. */
 export class NovaSpell extends BaseSpell {
@@ -38,7 +38,7 @@ export class NovaSpell extends BaseSpell {
     w.camera.shake(0.7);
     w.camera.kick(1);
     w.lights.request({ pos: c, color: d.color, intensity: 220, distance: 30, life: 0.9 });
-    triggerGust(this.alf.position, w.cameraForward());
+    groundImpact(this.alf.position);
     for (const e of w.enemies) {
       if (!e.targetable) continue;
       const rel = e.position.clone().sub(this.alf.position).setY(0);

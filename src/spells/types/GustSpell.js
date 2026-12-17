@@ -48,8 +48,12 @@ export class GustSpell extends BaseSpell {
       const spread = (Math.random() - 0.5) * 2 * d.arc * 0.8;
       const v = dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), spread).multiplyScalar(10 + Math.random() * 8);
       const leaf = i % 4 === 0;
+      const angle = i * 2.4;
+      const side = new THREE.Vector3(-dir.z, 0, dir.x);
+      v.addScaledVector(side, Math.cos(angle) * 3);
+      v.y += Math.sin(angle) * 2;
       w.fx[leaf ? 'smoke' : 'glow'].spawn({
-        pos: origin.clone().add(new THREE.Vector3((Math.random() - 0.5) * 2, 0.2 + Math.random() * 1.8, (Math.random() - 0.5) * 2)),
+        pos: origin.clone().addScaledVector(side, Math.sin(angle) * 0.85).setY(origin.y + 1.2 - Math.cos(angle) * 0.85),
         vel: v.add(new THREE.Vector3(0, Math.random() * 1.5, 0)),
         life: 0.7 + Math.random() * 0.6,
         size: leaf ? 0.08 : 0.05, sizeEnd: leaf ? 0.08 : 0.25,

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { softSprite } from '../../world/ProcTextures.js';
 import { makeNormalMap } from '../SpriteHero.js';
 import { deformPlane, applyDeform } from '../../fx/spriteDeform.js';
 
@@ -17,13 +18,18 @@ import { deformPlane, applyDeform } from '../../fx/spriteDeform.js';
  */
 const cache = new Map();
 
+export function creatureSkin(key) {
+  return cache.get(key)?.poses.idle.map ?? null;
+}
+
 /** Carica in anticipo i disegni di tutti i nemici che ne hanno. */
 export async function preloadCreatureSprites(enemies, base, renderer, onProgress) {
   const loader = new THREE.TextureLoader();
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const list = Object.entries(enemies).filter(([, d]) => d.sprite);
   let done = 0;
-  const total = list.reduce((n, [, d]) => n + Object.keys(d.sprite.poses).length, 0);
+  const posesFor = def => def.type === 'peatgolem' ? { idle: def.sprite.poses.idle } : def.sprite.poses;
+  const total = list.reduce((n, [, d]) => n + Object.keys(posesFor(d)).length, 0);
   await Promise.all(list.map(async ([key, def]) => {
     if (cache.has(key)) return;
     const sp = def.sprite;
@@ -31,10 +37,15 @@ export async function preloadCreatureSprites(enemies, base, renderer, onProgress
     // metri per pixel del disegno originale (le pose vengono dallo stesso foglio)
     const mpp = (sp.height * (idle.scale ?? 1)) / idle.foot;
     const entry = { poses: {} };
-    await Promise.all(Object.entries(sp.poses).map(async ([name, p]) => {
+    await Promise.all(Object.entries(posesFor(def)).map(async ([name, p]) => {
       const map = await loader.loadAsync(base + p.image);
       map.colorSpace = THREE.SRGBColorSpace;
       map.anisotropy = aniso;
+      if (def.type === 'peatgolem') {
+        entry.poses.idle = { map };
+        onProgress?.(++done / total);
+        return;
+      }
       const normal = sp.unlit ? null : makeNormalMap(map.image);
       const [w, h] = p.size;
       const k = mpp / (p.scale ?? 1);
@@ -61,6 +72,15 @@ export class CreatureSprite {
     this.entry = entry;
     this.billboard = new THREE.Group();
     creature.root.add(this.billboard);
+    this.baseRim = new THREE.Color(...(def.color ?? [1, 0.7, 0.4]));
+    this.rimColor = this.baseRim.clone();
+    this.rimPower = { value: 0 };
+    this.shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(def.radius * 3.2, def.radius * 2.3),
+      new THREE.MeshBasicMaterial({ map: softSprite(), color: 0x080d19, transparent: true, depthWrite: false })
+    );
+    this.shadow.rotation.x = -Math.PI / 2;
+    creature.root.add(this.shadow);
     this.layers = [this._layer(), this._layer()]; // [corrente, precedente]
     this.layers[1].mesh.visible = false;
     // la posa nuova si disegna sopra quella vecchia (stesso piano)
@@ -94,6 +114,27 @@ export class CreatureSprite {
       ? new THREE.MeshBasicMaterial({ ...opts, color: new THREE.Color(1, 1, 1).multiplyScalar(sp.selfLight ?? 1) })
       : new THREE.MeshStandardMaterial({ ...opts, normalMap: first.normal, roughness: 0.85, metalness: 0, emissive: new THREE.Color(1, 1, 1), emissiveMap: first.map, emissiveIntensity: sp.selfLight ?? 0.1 });
     const uniforms = applyDeform(material, sp.deform, first.size);
+    // La luce di bordo segue la sagoma anche durante la dissolvenza delle pose.
+    const deform = material.onBeforeCompile;
+    material.customProgramCacheKey = () => 'creatureRim';
+    material.onBeforeCompile = shader => {
+      deform(shader);
+      shader.uniforms.uRimColor = { value: this.rimColor };
+      shader.uniforms.uRimPower = this.rimPower;
+      shader.fragmentShader = `
+        uniform vec3 uRimColor;
+        uniform float uRimPower;
+        ${shader.fragmentShader}`.replace('#include <opaque_fragment>', `
+          vec2 offset = max(fwidth(vMapUv), vec2(0.004));
+          float edge = 1.0 - texture2D(map, vMapUv + vec2(-offset.x, offset.y) * 1.6).a;
+          float detail = max(max(sampledDiffuseColor.r, sampledDiffuseColor.g), sampledDiffuseColor.b);
+          // Il muschio e le scintille riprendono luce, le ombre conservano profondit?.
+          float moss = smoothstep(0.03, 0.24, sampledDiffuseColor.g - sampledDiffuseColor.b);
+          float highlight = smoothstep(0.24, 0.96, detail);
+          outgoingLight *= 0.82 + 0.36 * detail;
+          outgoingLight += uRimColor * (uRimPower * (edge * 0.75 + highlight) + moss * detail * 1.65);
+          #include <opaque_fragment>`);
+    };
     const mesh = new THREE.Mesh(first.geo, material);
     mesh.renderOrder = sp.translucent ? 7 : 2;
     if (!sp.translucent) {
@@ -151,6 +192,11 @@ export class CreatureSprite {
       this.billboard.rotation.y = yaw - c.root.rotation.y;
     }
     const t = c.time;
+    this.shadow.position.y = 0.045 - c.hover;
+    this.shadow.material.opacity = opacity * 0.82 / (1 + Math.max(0, c.hover));
+    this.rimPower.value = 0.36 + 0.09 * Math.sin(t * 3 + c.id) + anticip * 1.4 + strike + glow;
+    this.rimColor.copy(this.baseRim);
+    if (this.pose === 'weak') this.rimColor.setHex(0xffb743);
 
     // velocità al suolo → passo
     const moved = c.position.distanceTo(this.lastPos) / Math.max(dt, 1e-3);

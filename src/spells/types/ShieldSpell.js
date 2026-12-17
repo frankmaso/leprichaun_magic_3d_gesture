@@ -22,13 +22,16 @@ export class ShieldSpell extends BaseSpell {
         varying vec3 vN; varying vec3 vV; varying vec3 vP;
         void main() {
           float f = pow(1.0 - abs(dot(normalize(vN), vV)), 2.5);
-          // trama esagonale leggera e anelli di rune che salgono
+          // Treccia luminosa e increspatura che si propaga dal bordo.
           vec3 p = normalize(vP);
           float a = atan(p.z, p.x);
           float hex = abs(sin(a * 12.0 + p.y * 6.0)) * abs(sin(a * 12.0 - p.y * 6.0 + 1.0));
           float grid = smoothstep(0.92, 1.0, hex);
-          float band = smoothstep(0.03, 0.0, abs(fract(p.y * 2.0 - uTime * 0.4) - 0.5) - 0.42);
-          float i = f * 1.1 + grid * 0.25 + band * 0.35 + uHit * 1.5;
+          float braid = abs(p.y - 0.34) - 0.045 * sin(a * 12.0 + uTime);
+          float band = 1.0 - smoothstep(0.004, 0.018, abs(braid));
+          float wave = abs(p.y - (1.0 - uHit));
+          band += uHit * 1.6 * (1.0 - smoothstep(0.01, 0.1, wave));
+          float i = f * 1.1 + grid * 0.25 + band * 0.86 + uHit * 0.72;
           gl_FragColor = vec4(uColor * i * 0.9, i * uAlpha * 0.8);
         }`,
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,

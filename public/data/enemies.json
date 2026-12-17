@@ -111,7 +111,7 @@
       "dieTime": 0.9,
       "sprite": {
         "height": 2.7,
-        "selfLight": 0.16,
+        "selfLight": 0.42,
         "poses": {
           "idle": {
             "image": "assets/creatures/bramble_idle.webp",
@@ -446,7 +446,7 @@
       "dieTime": 1.4,
       "sprite": {
         "height": 3.5,
-        "selfLight": 0.24,
+        "selfLight": 0.39,
         "poses": {
           "idle": {
             "image": "assets/creatures/peatgolem_idle.webp",

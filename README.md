@@ -214,6 +214,12 @@ Le pose passano l'una nell'altra con una dissolvenza; `deform` muove i vertici d
 
 ---
 
+### Animazione ibrida nella radura
+
+Il Gigante di Torba usa una gerarchia di articolazioni 3D in `src/entities/enemies/PeatRig.js`. La posa `idle` fornisce la texture. Le coordinate UV sono tarate sul disegno originale di 576 × 638 pixel. Se cambi l'inquadratura del disegno, aggiorna anche le zone campionate da `volume`. Dopo il primo lancio il gigante avanza tra un tiro e l'altro. A distanza ravvicinata batte i pugni sul terreno e rimane vulnerabile per `stuckTime` secondi.
+
+Per Wis, `"staff": true` in `characters.json` aggancia il punto di lancio al cristallo del bastone 3D. Le altre viste del personaggio condividono la stessa impugnatura. I personaggi a sprite senza bastone usano `castPoint`.
+
 ## 7. Aggiungere un livello
 
 1. Copia `public/data/levels/clearing.json` in `public/data/levels/<nuovo>.json` e cambia `id`.

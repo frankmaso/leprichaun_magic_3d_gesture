@@ -48,7 +48,7 @@ function veilMaterial() {
           float n2 = texture2D(uNoise, vec2(vUv.x * 7.0 + 0.3, vUv.y * 2.5 - uTime * 0.3)).r;
           // brandelli: buchi sempre più grandi verso il fondo
           float tatter = smoothstep(down * 0.75, down * 0.75 + 0.12, n * 0.7 + n2 * 0.4);
-          float fres = pow(1.0 - abs(dot(normalize(vN), vView)), 1.6);
+          float fres = pow(max(0.0, 1.0 - abs(dot(normalize(vN), vView))), 1.6);
           vec3 col = uColor * (0.25 + fres * 1.6 + uFlare * 0.8) + vec3(2.0, 2.4, 2.6) * uHit;
           float a = tatter * (0.28 + fres * 0.55) * uFade;
           gl_FragColor = vec4(col, a);
@@ -229,6 +229,7 @@ export class Banshee extends Creature {
     this.setState('scream');
     w.audio?.play('scream', { pos: this.position });
     w.camera.shake(0.1);
+    w.post.shock(this.center(), { maxRadius: 0.45, amplitude: 0.048, speed: 0.85 });
     // onda: anello che viaggia verso l'eroe
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(0.6, 0.9, 40),
@@ -280,8 +281,12 @@ export class Banshee extends Creature {
     const stunned = this.state === 'stunned' ? 1 : 0;
     this.hover = this.baseHover + this.lift + Math.sin(t * 1.3) * 0.15;
     for (const v of this.veils) {
+      if (this.spriteVis && v === this.veils[0]) {
+        v.visible = this.fade > 0;
+        v.scale.set(0.77 + flare * 0.36, 0.91, 0.65);
+      }
       v.material.uniforms.uFlare.value = flare;
-      v.material.uniforms.uFade.value = this.fade * (this.state === 'dying' ? 0 : 1);
+      v.material.uniforms.uFade.value = this.fade * (this.spriteVis ? 0.42 : 1) * (this.state === 'dying' ? 0 : 1);
       v.material.uniforms.uHit.value = this.hitFlash * 0.6;
     }
     this.face.material.opacity = this.fade;
@@ -296,13 +301,14 @@ export class Banshee extends Creature {
     // capelli mossi
     for (let i = 0; i < this.hair.length; i++) {
       const m = this.hair[i];
+      m.visible = this.fade > 0;
       const pos = m.geometry.attributes.position;
       const base = m.userData.base;
       for (let j = 0; j < pos.count; j++) {
         const y = base[j * 3 + 1];
         const down = -y / 1.2;
         pos.setZ(j, base[j * 3 + 2] - down * down * (0.5 + flare * 0.8) + Math.sin(t * 2.5 + i + down * 4) * 0.08 * down);
-        pos.setX(j, base[j * 3] + Math.sin(t * 1.7 + i * 1.3 + down * 3) * 0.06 * down);
+        pos.setX(j, base[j * 3] + Math.sin(t * 1.7 + i * 1.3 + down * 3) * 0.06 * down + (i - 2.5) * down * (0.13 + flare * 0.24));
       }
       pos.needsUpdate = true;
       m.material.opacity = 0.45 * this.fade;

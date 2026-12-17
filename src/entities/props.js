@@ -125,7 +125,7 @@ export class LiftableRock {
   }
 }
 
-function runeTexture(glyphName, color = '#ffffff') {
+export function runeTexture(glyphName, color = '#ffffff') {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const ctx = c.getContext('2d');
@@ -349,16 +349,24 @@ export class SealGate {
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
       fragmentShader: /* glsl */ `
         uniform float uTime; uniform float uOpen; varying vec2 vUv;
-        float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+        float filigree(float d) {
+          float width = max(fwidth(d), 0.007);
+          return 1.0 - smoothstep(0.0, width * 1.3, abs(d));
+        }
         void main() {
-          vec2 uv = vUv;
-          float lines = abs(sin((uv.x * 3.0 + uv.y * 7.0) * 3.14 + uTime * 1.5)) * abs(sin((uv.x * 5.0 - uv.y * 4.0) * 3.14 - uTime));
-          float glyph = step(0.92, lines);
-          float edge = smoothstep(0.0, 0.08, uv.x) * smoothstep(1.0, 0.92, uv.x) * smoothstep(0.0, 0.05, uv.y);
-          float dissolve = step(uOpen, h(floor(uv * 40.0)) * 0.98 + uv.y * 0.02);
-          vec3 col = vec3(0.35, 0.75, 1.0) * (0.6 + glyph * 2.5);
-          float a = (0.18 + glyph * 0.5) * edge * dissolve * (1.0 - uOpen * 0.5);
-          gl_FragColor = vec4(col * 1.5, a);
+          vec2 p = (vUv - 0.5) * vec2(2.0, 2.235);
+          float r = length(p);
+          float a = atan(p.y, p.x) + 0.09 * uTime;
+          float braid = 0.52 + 0.20 * cos(3.0 * a);
+          float rings = filigree(r - 0.84) + filigree(r - 0.79);
+          float knot = filigree(abs(r - braid) - 0.032);
+          float gems = filigree(abs(r - 0.815) + abs(sin(a * 6.0)) * 0.22 - 0.07);
+          float halo = exp(-12.0 * abs(r - braid)) + exp(-15.0 * abs(r - 0.82));
+          float pulse = 0.8 + 0.2 * sin(2.0 * uTime);
+          vec3 light = vec3(0.13, 0.72, 0.85) * (rings * 0.7 + halo * 0.28 + knot);
+          light += vec3(1.0, 0.59, 0.21) * (gems + 1.8 * exp(-12.0 * r));
+          float fade = smoothstep(uOpen * 1.3 - 0.2, uOpen * 1.3, r);
+          gl_FragColor = vec4(light, pulse * fade);
         }`,
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });

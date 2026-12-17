@@ -108,9 +108,12 @@ export class Terrain {
           `#include <map_fragment>
           // variazione su larga scala per evitare la ripetizione
           float large = texture2D(map, vWUv * 0.071).g;
-          diffuseColor.rgb *= 0.75 + large * 0.6;
+          diffuseColor.rgb *= vec3(0.45, 1.12, 0.92) * (0.65 + large);
+          // Chiazze di luce filtrata dalla chioma lungo il sentiero.
+          float canopy = sin(vWUv.x * 5.0 + sin(vWUv.y * 6.0)) + cos(vWUv.y * 8.0 + vWUv.x * 3.0);
           vec4 pc = texture2D(pathMap, vWUv * 1.3);
-          diffuseColor.rgb = mix(diffuseColor.rgb, pc.rgb, vMask.x);
+          diffuseColor.rgb = mix(diffuseColor.rgb, pc.rgb * vec3(1.55, 1.27, 1.05), vMask.x);
+          diffuseColor.rgb *= mix(vec3(0.65, 0.8, 0.94), vec3(1.85, 1.38, 0.93), smoothstep(-0.2, 1.6, canopy + large));
           // sponde bagnate e fondo del ruscello più scuri
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.4, 0.36), vMask.y);`
         )

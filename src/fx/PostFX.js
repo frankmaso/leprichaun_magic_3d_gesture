@@ -71,14 +71,14 @@ export class PostFX {
     this.bloom = new BloomEffect({
       luminanceThreshold: 0.85,
       luminanceSmoothing: 0.25,
-      intensity: 1.35,
+      intensity: 1.05,
       mipmapBlur: true,
       radius: 0.75,
       resolutionScale: quality.bloomResolution,
     });
     this.vignette = new VignetteEffect({ offset: 0.28, darkness: 0.62 });
     this.noise = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false });
-    this.noise.blendMode.opacity.value = 0.11;
+    this.noise.blendMode.opacity.value = 0.045;
     this.toneMapping = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
     this.mainPass = new EffectPass(camera, this.bloom, this.toneMapping, this.vignette, this.noise);
     this.composer.addPass(this.mainPass);

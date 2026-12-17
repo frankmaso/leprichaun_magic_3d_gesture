@@ -19,6 +19,12 @@ export class MarshWisp extends Creature {
     this.root.add(this.core, this.halo);
     // un "volto" appena accennato: due punti scuri nel bagliore
     this.light = this.world.lights.request({ pos: this.position, color: this.def.color, intensity: 0, distance: 4, life: Infinity, follow: (this.at = { position: new THREE.Vector3() }), fade: false });
+    // Gli spiriti esterni si raccolgono al centro prima della picchiata.
+    this.sparks = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1.7, 3.2, 0.65), transparent: true }), 14);
+    this.sparks.frustumCulled = false;
+    this.sparkPose = new THREE.Object3D();
+    this.root.add(this.sparks);
     this.orbitAngle = Math.random() * Math.PI * 2;
     this.orbitDir = Math.random() < 0.5 ? -1 : 1;
     this.orbitR = 5 + Math.random() * 2.5;
@@ -110,6 +116,21 @@ export class MarshWisp extends Creature {
     const dive = this.state === 'dive' ? 1 : 0;
     const flick = 0.75 + Math.sin(t * 23 + this.id) * 0.1 + Math.sin(t * 37) * 0.08;
     const a = this.state === 'dying' ? 0 : this.fade;
+    this.sparks.visible = a > 0;
+    this.sparks.material.opacity = a;
+    const pose = this.sparkPose;
+    for (let i = 0; i < this.sparks.count; i++) {
+      const angle = i * 2.4 + t * (1.7 + i * 0.13) * this.orbitDir;
+      const radius = (0.8 + 0.3 * Math.sin(t * 3 + i)) * (1 - 0.65 * windup - 0.72 * dive);
+      pose.position.set(Math.sin(angle) * radius, 0.7 + Math.sin(angle * 1.4) * radius * 0.7,
+        Math.cos(angle) * radius - dive * i * 0.12);
+      pose.rotation.set(angle, 0, i);
+      pose.scale.setScalar(0.026 + 0.013 * Math.sin(t * 5 + i));
+      pose.scale.z *= 1 + 4 * dive;
+      pose.updateMatrix();
+      this.sparks.setMatrixAt(i, pose.matrix);
+    }
+    this.sparks.instanceMatrix.needsUpdate = true;
     this.core.material.opacity = a;
     this.core.scale.setScalar((0.2 + windup * 0.2 + dive * 0.1) * flick + this.hitFlash * 0.2);
     this.halo.material.opacity = (0.35 + windup * 0.5) * a * flick;
@@ -127,6 +148,7 @@ export class MarshWisp extends Creature {
   }
 
   _onDestroy() {
+    this.sparks.dispose();
     this.light.dead = true;
   }
 }

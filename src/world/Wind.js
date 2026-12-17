@@ -7,10 +7,18 @@ import * as THREE from 'three';
 export const wind = {
   uTime: { value: 0 },
   uStrength: { value: 1 },
+  uWalker: { value: new THREE.Vector3() },
+  uImpact: { value: new THREE.Vector3() },
+  uImpactTime: { value: -100 },
   uGustOrigin: { value: new THREE.Vector3(0, 0, 0) },
   uGustDir: { value: new THREE.Vector3(1, 0, 0) },
   uGustTime: { value: -100 },
 };
+
+export function groundImpact(point) {
+  wind.uImpact.value.copy(point);
+  wind.uImpactTime.value = wind.uTime.value;
+}
 
 export function triggerGust(origin, dir) {
   wind.uGustOrigin.value.copy(origin);
@@ -21,6 +29,9 @@ export function triggerGust(origin, dir) {
 const GLSL = /* glsl */ `
 uniform float uTime;
 uniform float uStrength;
+uniform vec3 uWalker;
+uniform vec3 uImpact;
+uniform float uImpactTime;
 uniform vec3 uGustOrigin;
 uniform vec3 uGustDir;
 uniform float uGustTime;
@@ -37,6 +48,17 @@ vec3 windOffset(vec3 wpos, float flex) {
     float front = age * 9.0;
     float wave = exp(-pow((along - front) * 0.45, 2.0)) * step(0.0, along) * exp(-side * 0.12);
     off += uGustDir * wave * 1.1 * flex * (1.0 - age / 2.5);
+  }
+  if (wpos.y < uWalker.y + 1.7) {
+    vec2 delta = wpos.xz - uWalker.xz;
+    off.xz += delta * (1.0 - smoothstep(0.1, 0.88, length(delta))) * flex;
+  }
+  float elapsed = t - uImpactTime;
+  if (elapsed < 1.5) {
+    vec2 delta = wpos.xz - uImpact.xz;
+    float radius = length(delta);
+    float push = 1.0 - smoothstep(0.0, 1.4, abs(radius - elapsed * 8.0));
+    off.xz += delta / max(0.1, radius) * push * flex * (1.0 - elapsed / 1.5);
   }
   return off;
 }

@@ -75,7 +75,10 @@ export class Atmosphere {
     m.uniforms.skyExposure = { value: exposure };
     m.fragmentShader = m.fragmentShader
       .replace('void main()', 'uniform float skyExposure;\nvoid main()')
-      .replace('gl_FragColor = vec4( texColor, 1.0 );', 'gl_FragColor = vec4( texColor * skyExposure, 1.0 );');
+      .replace('gl_FragColor = vec4( texColor, 1.0 );', `vec3 dusk = texColor * skyExposure;
+        float mist = smoothstep(0.055, 0.25, direction.y);
+        vec3 horizon = mix(vec3(0.18, 0.32, 0.46), vec3(1.2, 0.50, 0.19), pow(max(cosTheta, 0.0), 10.0));
+        gl_FragColor = vec4(mix(horizon, dusk, mist), 1.0);`);
     m.needsUpdate = true;
   }
 
@@ -158,10 +161,10 @@ export class Atmosphere {
         uniform float uTime; uniform sampler2D uNoise; uniform vec3 uColor;
         varying vec2 vUv; varying float vFade;
         void main() {
-          float edge = smoothstep(0.0, 0.35, vUv.x) * smoothstep(1.0, 0.65, vUv.x);
+          float edge = smoothstep(0.0, 0.35, vUv.x) * (1.0 - smoothstep(0.65, 1.0, vUv.x));
           float n = texture2D(uNoise, vec2(vUv.x * 0.6 + uTime * 0.01, vUv.y * 0.3 - uTime * 0.02)).r;
-          float a = edge * smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.5, vUv.y) * (0.35 + n * 0.9);
-          gl_FragColor = vec4(uColor * 0.9, a * 0.16 * vFade);
+          float a = edge * smoothstep(0.0, 0.25, vUv.y) * (1.0 - smoothstep(0.5, 1.0, vUv.y)) * (0.35 + n * 0.9);
+          gl_FragColor = vec4(uColor * 0.9, a * 0.046 * vFade * (0.28 + texture2D(uNoise, vec2(vUv.x * 2.8, uTime * 0.012)).r));
         }`,
       transparent: true,
       depthWrite: false,
@@ -179,7 +182,7 @@ export class Atmosphere {
       const x = (r() - 0.5) * 30;
       const z = -4 + (r() - 0.5) * 26;
       m.position.set(x, this.terrain.heightAt(x, z) - 0.5, z);
-      m.scale.set(2 + r() * 3, 22, 1);
+      m.scale.set(4 + r() * 4, 25, 1);
       m.rotation.order = 'YXZ';
       m.rotation.y = yaw + Math.PI / 2;
       m.rotation.z = -Math.min(1.25, tilt) * 0.55;
@@ -204,7 +207,7 @@ export class Atmosphere {
       this.fireflies.spawn({
         pos: base,
         life: Infinity,
-        size: 0.09 + r() * 0.05,
+        size: 0.06 + r() * 0.05,
         color: [2.6, 2.3, 0.9],
         alpha: 1,
         alphaEnd: 1,

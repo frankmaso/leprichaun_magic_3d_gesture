@@ -401,6 +401,7 @@ export class Game extends EventBus {
       updateShadowShared(dt);
       if (!this.paused) {
         this.alf.update(dt, this.alf.lookTarget);
+        wind.uWalker.value.copy(this.alf.position);
         this.heroMixer?.update(dt);
         this.spells.update(dt);
         for (const e of this.enemies) e.update(dt);

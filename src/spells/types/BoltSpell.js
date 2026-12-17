@@ -131,8 +131,9 @@ export class BoltSpell extends BaseSpell {
       if (Math.random() < dt * (20 + c * 60) * w.quality.particles) {
         // particelle risucchiate verso la mano
         const off = BaseSpell.rnd(0.9 + c * 0.6);
+        const swirl = new THREE.Vector3(-off.y, off.x, 0).multiplyScalar(1.7);
         w.fx.glow.spawn({
-          pos: hand.clone().add(off), vel: off.clone().multiplyScalar(-2.2), life: 0.45, size: 0.04 + c * 0.04, sizeEnd: 0.01, color: this.hdr(3),
+          pos: hand.clone().add(off), vel: off.clone().multiplyScalar(-2.2).add(swirl), life: 0.45, size: 0.04 + c * 0.04, sizeEnd: 0.01, color: this.hdr(3),
         });
       }
     }

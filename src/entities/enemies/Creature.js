@@ -43,7 +43,7 @@ export class Creature {
     this.root.position.copy(this.position);
     world.scene.add(this.root);
     this._build();
-    if (def.sprite) {
+    if (def.sprite && !this.rig) {
       // disegni 2D: la grafica procedurale resta (luci, punti d'aggancio) ma invisibile
       this.root.traverse((o) => { if (o !== this.root && (o.isMesh || o.isSprite)) o.visible = false; });
       this.spriteVis = new CreatureSprite(this);

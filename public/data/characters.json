@@ -55,7 +55,8 @@
         0.78,
         0.55
       ],
-      "selfLight": 0.12,
+      "staff": true,
+      "selfLight": 0.31,
       "portraits": [
         "assets/characters/wis/portrait_01.png",
         "assets/characters/wis/portrait_02.png",
