@@ -30,7 +30,7 @@ export function buildStream(terrain) {
     }
     if (i < pts.length - 1) {
       const a = i * 2;
-      index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+      index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
     }
   }
   const geo = new THREE.BufferGeometry();

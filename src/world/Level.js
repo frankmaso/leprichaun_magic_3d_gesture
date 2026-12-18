@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Marsh } from './Marsh.js';
 import { Terrain } from './Terrain.js';
 import { Atmosphere } from './Atmosphere.js';
 import { buildStream } from './Water.js';
@@ -11,6 +12,11 @@ import { nextFrame } from '../core/AssetLoader.js';
  * Nuovi tipi di oggetto: aggiungili a PROP_BUILDERS o a INTERACTIVE_TYPES.
  */
 export const PROP_BUILDERS = {
+  marsh: level => {
+    level.marsh = new Marsh(level);
+    level.updatables.push(dt => level.marsh.update(dt));
+    return level.marsh.group;
+  },
   hollowTree: (level, p) => buildHollowTree(level.terrain, p, level.seed),
   boulder: (level, p, i) => buildBoulder(level.terrain, p, level.seed + i * 7),
   log: (level, p, i) => buildLog(level.terrain, p, level.seed + i),

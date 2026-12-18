@@ -137,7 +137,8 @@ test('Sequenza di rune: due dita → pugno → due dita', () => {
     const pose = t < 0.7 ? 'two' : t < 1.4 ? 'fist' : 'two';
     return [{ pose, x: 0.5, y: 0.6, scale: 0.15 }];
   };
-  const ev = run(e, 2.1, hands);
+  const ev = run(e, 3.4, hands);
+  assert.equal(ev.filter(x => x.type === 'sight').length, 0);
   assert.equal(ev.filter((x) => x.type === 'sequence' && x.id === 'rune_test').length, 1);
   const prog = ev.filter((x) => x.type === 'sequence:progress').map((x) => x.step);
   assert.deepEqual(prog.slice(0, 3), [1, 2, 3]);
@@ -166,4 +167,11 @@ test('Mano persa → hand:lost e fine della posa', () => {
   const ev = run(e, 0.6, () => [], 0.8 + 1 / FPS);
   assert.ok(ev.some((x) => x.type === 'pose:end'));
   assert.ok(ev.some((x) => x.type === 'hand:lost'));
+});
+
+test('Vista Arcana richiede 1,5 secondi e si attiva una sola volta per posa', () => {
+  const events = run(new GestureEngine(), 4, () => [{ pose: 'two', x: 0.5, y: 0.5, scale: 0.15 }]);
+  const sight = events.filter(x => x.type === 'sight');
+  assert.equal(sight.length, 1);
+  assert.ok(sight[0].t >= 1.5);
 });

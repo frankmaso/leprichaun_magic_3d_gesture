@@ -113,7 +113,20 @@ body.touch #cam.on { right: auto; left: 12px; bottom: 12px; width: 120px; }
 @keyframes rot { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
 @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
 @media (orientation: portrait) and (max-width: 600px) { #rotate { display: flex; } }
+@media (max-height: 630px) and (orientation: landscape) {
+  #menu { gap: 6px; padding: 8px; }
+  #menu h1 { font-size: min(4vw, 36px); }
+  #menu h2 { font-size: min(3vw, 24px); margin: 0; }
+  #menu .buttons { display: grid; width: min(90vw, 600px); grid-template-columns: repeat(2, 1fr); }
+  #menu .buttons button { padding: 9px 5px; }
+  #menu a.small { margin-top: 2px; }
+}
 @media (max-height: 480px) {
+  #touch { gap: 5px; }
+  #touch .spell-btn { width: 52px; height: 52px; }
+  #touch .spell-btn .glyph svg { width: 22px; height: 22px; }
+  #touch .spell-btn .lbl { font-size: 8px; bottom: 1px; }
+  #touch .spell-btn[data-spell="sight"] { grid-column: 3; }
   .cols { grid-template-columns: 1fr 1fr; font-size: 13px; }
   button { font-size: 15px; padding: 7px 14px; }
   .buttons { gap: 5px; }
@@ -154,3 +167,10 @@ body.choosing #spellbar, body.choosing #touch { opacity: .3; pointer-events: non
 #pointer.hold .dot { width: 26px; height: 26px; left: -13px; top: -13px; }
 #pointer .label { position: absolute; left: 36px; top: -14px; white-space: nowrap; font-size: 18px; color: #fff; text-shadow: 0 2px 6px #000, 0 0 12px var(--c); }
 body.pointing #hands { opacity: .18; }
+
+#chapters { display:flex; gap:1em; margin:4px auto; font-size:clamp(14px,2vw,18px); }
+#chapters a { color:#ffdd91; text-underline-offset:4px; }
+#guardian:not([hidden]) { position:absolute; top:2%; left:50%; transform:translateX(-50%); width:43%; display:grid; text-align:center; font-size:clamp(12px,1.6vw,19px); color:#ffedc5; background:#0b1528dc; border-radius:12px; padding:6px; }
+#guardian progress { width:100%; accent-color:#62e6cb; height:10px; }
+.arcane #scene { filter:saturate(1.45) hue-rotate(21deg); }
+.arcane #hud::before { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse, transparent 46%, #4affef20 76%, #a34df297); }

@@ -48,6 +48,7 @@ export function applyDeform(material, params = {}, size = [1, 1], shared = null)
     uStretch: { value: 0 },
     uSquash: { value: 0 },
     uWind: { value: 0 },
+    uHinge: { value: 0 },
   };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
@@ -56,7 +57,7 @@ export function applyDeform(material, params = {}, size = [1, 1], shared = null)
         attribute vec2 aUv;
         uniform float uDTime, uSway, uFlutter, uRipple, uPulse, uSwirl, uSpeed, uSeed;
         uniform vec2 uSize;
-        uniform float uLean, uStretch, uSquash, uWind;`)
+        uniform float uLean, uStretch, uSquash, uWind, uHinge;`)
       .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
         {
           float t = uDTime * uSpeed + uSeed;
@@ -89,6 +90,11 @@ export function applyDeform(material, params = {}, size = [1, 1], shared = null)
           transformed.x *= 1.0 + uSquash * 0.1 + abs(uStretch) * 0.08;
           transformed.x += uLean * transformed.y * 0.18;
           transformed.x += uStretch * hw * 0.35 * up;
+          // Rotazione delle estremita intorno alla giuntura, in profondita.
+          float reach = max(0.0, abs(position.x) - hw * 0.37);
+          transformed.x += sign(position.x) * reach * (cos(uHinge) - 1.0);
+          transformed.z += reach * sin(uHinge);
+          transformed.y += reach * 0.45 * sin(uHinge);
         }`);
   };
   // chiave di cache: materiali con deformazione non condividono il programma con quelli senza

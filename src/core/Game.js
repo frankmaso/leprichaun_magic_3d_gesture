@@ -142,7 +142,7 @@ export class Game extends EventBus {
     this.levelDef = def;
     // eroe: characters.json → "player" (o ?hero=alf nell'indirizzo, o "hero.character" nel livello)
     const chars = this.data.characters;
-    const heroId = new URLSearchParams(location.search).get('hero') || def.hero?.character || chars.player;
+    const heroId = def.hero?.character || new URLSearchParams(location.search).get('hero') || chars.player;
     this.heroDef = chars.characters[heroId] ?? chars.characters[chars.player];
     this.alf = this.heroDef?.type === 'sprite' ? new SpriteHero(null) : new Alf(null);
     setHeroName(this.heroDef?.name ?? 'Alf');
@@ -193,6 +193,7 @@ export class Game extends EventBus {
     let idx = typeof from === 'number' ? from : steps.findIndex((s) => s.do === from || s.id === from);
     if (idx < 0) idx = 0;
     if (idx > 0) {
+      if (this.level.marsh && idx > steps.findIndex(s => s.do === 'sight')) this.level.marsh.restore(from, this.director.choices);
       // posiziona Alf sull'ultimo punto raggiunto prima di quel passo
       const prev = steps.slice(0, idx).reverse().find((s) => s.do === 'move' || s.do === 'place');
       if (prev) this.director.step_place({ at: prev.to || prev.at });
@@ -238,6 +239,9 @@ export class Game extends EventBus {
 
   finish(result) {
     this.state = 'end';
+    if (this.levelDef.id === 'marsh' && result === 'victory') {
+      try { localStorage.removeItem('lms.marsh.v1'); } catch {}
+    }
     this.ui.nextLevel = this.levelDef.next || null;
     this.audio.play('victory');
     this.audio.setCombat(false);

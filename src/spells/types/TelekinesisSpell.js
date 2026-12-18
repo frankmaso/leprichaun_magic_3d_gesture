@@ -53,7 +53,7 @@ export class TelekinesisSpell extends BaseSpell {
       this._release(p.velocity || { x: 0, y: 0 });
     } else if (phase === 'cancel') {
       this.seeking = null;
-      if (this.rock) this._release({ x: 0, y: 0 });
+      if (this.rock) this._release({ x: 0, y: 0 }, false);
     }
   }
 
@@ -76,7 +76,7 @@ export class TelekinesisSpell extends BaseSpell {
       this.ptr.aim.x += (a.x - this.ptr.aim.x) * 0.55;
       this.ptr.aim.y += (a.y - this.ptr.aim.y) * 0.55;
     } else if (phase === 'end' || phase === 'fire' || phase === 'cancel') {
-      if (this.rock) this._release(phase === 'cancel' ? { x: 0, y: 0 } : p.velocity || { x: 0, y: 0 });
+      if (this.rock) this._release(phase === 'cancel' ? { x: 0, y: 0 } : p.velocity || { x: 0, y: 0 }, phase !== 'cancel');
       this.ptr = null;
       this.world.ui?.pointer?.(null);
     }
@@ -114,7 +114,7 @@ export class TelekinesisSpell extends BaseSpell {
         state = 'plate';
         if (ptr.place >= HOVER_PLACE) {
           ptr.place = 0;
-          this._release({ x: 0, y: 0 }); // si appoggia sulla pietra; il puntatore resta per la prossima
+          this._release({ x: 0, y: 0 }, false); // si appoggia sulla pietra; il puntatore resta per la prossima
           this.cooldownLeft = 0;
         }
       } else {
@@ -180,7 +180,7 @@ export class TelekinesisSpell extends BaseSpell {
     this.alf.aimArm(this.targetPos);
   }
 
-  _release(vel) {
+  _release(vel, assist = true) {
     const w = this.world;
     const rock = this.rock;
     this.rock = null;
@@ -192,6 +192,17 @@ export class TelekinesisSpell extends BaseSpell {
     this.alf.aimArm(null);
     this.startCooldown();
     for (const plate of w.level.plates) plate.hover = false;
+    // La Vista corregge la traiettoria verso la crepa nella corazza.
+    if (assist && w.spells.isActive('sight')) {
+      const target = w.enemies.find(e => e.targetable && (e.phase === 2 || e.def.key === 'knight'));
+      if (target) {
+        const flight = 0.65;
+        const v = target.center().sub(rock.position).divideScalar(flight);
+        v.y += 9 * flight;
+        rock.throw(v);
+        return;
+      }
+    }
     const speed = Math.hypot(vel.x, vel.y);
     // sopra una pietra runica basta non fare un lancio deciso: la roccia si appoggia
     if (speed < (this.snapPlate ? 2.5 : 0.6)) {
@@ -248,7 +259,7 @@ export class TelekinesisSpell extends BaseSpell {
     this.sigil.position.y -= r.radius * 0.7;
     this.sigil.rotation.z += dt * 1.3;
     this.alf.mana -= this.def.manaPerSecond * dt;
-    if (this.alf.mana <= 0) { this.alf.mana = 0; this._release({ x: 0, y: 0 }); return; }
+    if (this.alf.mana <= 0) { this.alf.mana = 0; this._release({ x: 0, y: 0 }, false); return; }
     // filo di luce dalla mano alla roccia
     const hand = this.alf.getCastPosition();
     const q = w.quality.particles;

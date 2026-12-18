@@ -1,4 +1,6 @@
 import { ShadowCreature } from './ShadowCreature.js';
+import { Guardian } from './Guardian.js';
+import { MarshCreature } from './MarshCreature.js';
 import { Bramble } from './Bramble.js';
 import { Banshee } from './Banshee.js';
 import { MarshWisp } from './MarshWisp.js';
@@ -12,7 +14,7 @@ import { PeatGolem } from './PeatGolem.js';
  * e registrala qui con il nome usato nel campo "type" di enemies.json.
  */
 export const ENEMY_TYPES = {
-  shadow: ShadowCreature,
+  shadow: ShadowCreature, guardian: Guardian, marsh: MarshCreature,
   bramble: Bramble,
   banshee: Banshee,
   marshwisp: MarshWisp,

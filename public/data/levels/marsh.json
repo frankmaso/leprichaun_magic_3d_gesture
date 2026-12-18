@@ -1,0 +1,783 @@
+{
+  "id": "marsh",
+  "hero": {
+    "character": "wis"
+  },
+  "name": {
+    "it": "La palude dei sussurri",
+    "en": "The Whispering Marsh"
+  },
+  "seed": 403,
+  "atmosphere": {
+    "sky": {
+      "elevation": 16,
+      "azimuth": 35,
+      "turbidity": 8,
+      "rayleigh": 2.2,
+      "mieCoefficient": 0.01,
+      "mieDirectionalG": 0.88,
+      "exposure": 0.035,
+      "clouds": 0.45
+    },
+    "hdri": null,
+    "environmentIntensity": 0.35,
+    "fog": {
+      "color": "#194361",
+      "density": 0.034
+    },
+    "groundFog": {
+      "color": "#72b6bd",
+      "height": 1.4,
+      "opacity": 0.3
+    },
+    "sun": {
+      "color": "#95cbff",
+      "intensity": 1.85
+    },
+    "hemi": {
+      "sky": "#8cbdff",
+      "ground": "#459b92",
+      "intensity": 1.36
+    },
+    "lightShafts": 5,
+    "fireflies": 330,
+    "exposure": 1
+  },
+  "terrain": {
+    "size": 150,
+    "noise": {
+      "amplitude": 0.19,
+      "scale": 0.06
+    },
+    "rim": {
+      "start": 33,
+      "end": 52,
+      "height": 8
+    },
+    "hills": [
+      {
+        "x": 0,
+        "z": 30,
+        "radius": 10,
+        "height": 3
+      }
+    ],
+    "stream": {
+      "points": [
+        [-75, 12],
+        [-20, 12],
+        [18, 12],
+        [28, 5],
+        [25, -10],
+        [12, -12],
+        [-4, -13],
+        [-25, -11],
+        [-75, -10]
+      ],
+      "width": 6,
+      "depth": 0.68
+    },
+    "path": {
+      "points": [
+        [0, 30],
+        [0, 6],
+        [0, -19]
+      ],
+      "width": 1.65
+    }
+  },
+  "vegetation": {
+    "trees": {
+      "count": 195,
+      "minRadius": 30,
+      "maxRadius": 70,
+      "avoidPath": 4.5,
+      "avoidStream": 3
+    },
+    "grass": {
+      "count": 26000,
+      "radius": 34
+    },
+    "ferns": {
+      "count": 260,
+      "radius": 30
+    }
+  },
+  "props": [
+    {
+      "type": "marsh"
+    },
+    {
+      "type": "tree",
+      "x": -6,
+      "z": 21,
+      "scale": 1.3
+    },
+    {
+      "type": "tree",
+      "x": 8,
+      "z": 19,
+      "scale": 1.3
+    },
+    {
+      "type": "tree",
+      "x": -9,
+      "z": 7,
+      "scale": 1.3
+    },
+    {
+      "type": "tree",
+      "x": 9,
+      "z": 8,
+      "scale": 1.3
+    },
+    {
+      "type": "tree",
+      "x": -18,
+      "z": 2,
+      "scale": 1.3
+    },
+    {
+      "type": "tree",
+      "x": -8,
+      "z": -5,
+      "scale": 1.3
+    },
+    {
+      "type": "tree",
+      "x": -19,
+      "z": -7,
+      "scale": 1.3
+    },
+    {
+      "type": "tree",
+      "x": 19,
+      "z": -4,
+      "scale": 1.3
+    },
+    {
+      "type": "tree",
+      "x": 7,
+      "z": -3,
+      "scale": 1.3
+    },
+    {
+      "type": "tree",
+      "x": 9,
+      "z": -19,
+      "scale": 1.3
+    },
+    {
+      "type": "tree",
+      "x": -8,
+      "z": -24,
+      "scale": 1.3
+    }
+  ],
+  "interactives": [
+    {
+      "type": "rock",
+      "id": "rock1",
+      "x": 10,
+      "z": -2,
+      "size": 0.65
+    },
+    {
+      "type": "rock",
+      "id": "rock2",
+      "x": 16,
+      "z": -2,
+      "size": 0.7
+    },
+    {
+      "type": "rock",
+      "id": "rock3",
+      "x": 11,
+      "z": -5,
+      "size": 0.55
+    },
+    {
+      "type": "rock",
+      "id": "rock4",
+      "x": 15,
+      "z": -5,
+      "size": 0.6
+    },
+    {
+      "type": "rock",
+      "id": "rock5",
+      "x": 17,
+      "z": -6,
+      "size": 0.6
+    }
+  ],
+  "waypoints": {
+    "hill": {
+      "x": 0,
+      "z": 29,
+      "look": [
+        0,
+        1.6,
+        14
+      ]
+    },
+    "bank": {
+      "x": 0,
+      "z": 19,
+      "look": [
+        0,
+        1.6,
+        4
+      ]
+    },
+    "hub": {
+      "x": 0,
+      "z": 5,
+      "look": [
+        0,
+        1.6,
+        -10
+      ]
+    },
+    "roots": {
+      "x": -13,
+      "z": 1,
+      "look": [
+        -13,
+        1.6,
+        -14
+      ]
+    },
+    "ruins": {
+      "x": 13,
+      "z": 1,
+      "look": [
+        13,
+        1.6,
+        -14
+      ]
+    },
+    "lake": {
+      "x": 0,
+      "z": -7,
+      "look": [
+        0,
+        1.6,
+        -22
+      ]
+    },
+    "cave": {
+      "x": -14,
+      "z": -12,
+      "look": [
+        -14,
+        1.6,
+        -27
+      ]
+    },
+    "altar": {
+      "x": 0,
+      "z": -19,
+      "look": [
+        0,
+        3.8,
+        -34
+      ]
+    }
+  },
+  "script": [
+    {
+      "do": "place",
+      "at": "hill"
+    },
+    {
+      "do": "say",
+      "text": {
+        "it": "Dalla collina sembravano stelle. Ma sono nell’acqua.",
+        "en": "From the hill they looked like stars. But they’re in the water."
+      },
+      "speaker": "hero",
+      "time": 4,
+      "wait": 3.6
+    },
+    {
+      "do": "move",
+      "to": "bank"
+    },
+    {
+      "do": "say",
+      "text": {
+        "it": "Il ponte è sparito. Restano solo i riflessi.",
+        "en": "The bridge is gone. Only its reflection remains."
+      },
+      "speaker": "hero",
+      "time": 4,
+      "wait": 3.6
+    },
+    {
+      "do": "sight",
+      "target": "bridge"
+    },
+    {
+      "do": "move",
+      "to": "hub"
+    },
+    {
+      "do": "explore",
+      "id": "fork",
+      "prompt": {
+        "it": "Trova la runa e il frammento",
+        "en": "Find the rune and the fragment"
+      },
+      "options": [
+        {
+          "id": "roots",
+          "label": {
+            "it": "Foresta delle radici",
+            "en": "Root Forest"
+          },
+          "rune": "tree",
+          "toward": "roots",
+          "then": [
+            {
+              "do": "move",
+              "to": "roots"
+            },
+            {
+              "do": "say",
+              "text": {
+                "it": "I rami si muovono. Eppure non c’è vento…",
+                "en": "The branches are moving. There’s no wind…"
+              },
+              "speaker": "hero",
+              "time": 4,
+              "wait": 3.6
+            },
+            {
+              "do": "waves",
+              "waves": [
+                {
+                  "delay": 1.55,
+                  "spawns": [
+                    {
+                      "enemy": "rootstalker",
+                      "count": 1,
+                      "angle": [0, 0],
+                      "distance": [10, 14],
+                      "startDelay": 0
+                    }
+                  ]
+                },
+                {
+                  "delay": 1.55,
+                  "spawns": [
+                    {
+                      "enemy": "rootstalker",
+                      "count": 1,
+                      "angle": [-25, -8],
+                      "distance": [10, 14],
+                      "startDelay": 0
+                    },
+                    {
+                      "enemy": "rootstalker",
+                      "count": 1,
+                      "angle": [8, 25],
+                      "distance": [10, 14],
+                      "startDelay": 1.6
+                    }
+                  ]
+                },
+                {
+                  "delay": 1.55,
+                  "spawns": [
+                    {
+                      "enemy": "thornwing",
+                      "count": 1,
+                      "angle": [-25, -8],
+                      "distance": [10, 14],
+                      "startDelay": 0
+                    },
+                    {
+                      "enemy": "rootstalker",
+                      "count": 1,
+                      "angle": [8, 25],
+                      "distance": [10, 14],
+                      "startDelay": 1.6
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "say",
+              "text": {
+                "it": "Sotto la corteccia pulsa una luce.",
+                "en": "A light is beating under the bark."
+              },
+              "speaker": "hero",
+              "time": 4,
+              "wait": 3.6
+            },
+            {
+              "do": "sight",
+              "target": "roots"
+            },
+            {
+              "do": "restore",
+              "banner": {
+                "it": "Runa antica recuperata",
+                "en": "Ancient rune recovered"
+              },
+              "wait": 2.4
+            }
+          ]
+        },
+        {
+          "id": "ruins",
+          "label": {
+            "it": "Rovine sommerse",
+            "en": "Sunken Ruins"
+          },
+          "rune": "water",
+          "toward": "ruins",
+          "then": [
+            {
+              "do": "move",
+              "to": "ruins"
+            },
+            {
+              "do": "say",
+              "text": {
+                "it": "Queste lance… qualcuno sorveglia ancora il guado.",
+                "en": "Spears… someone still guards the ford."
+              },
+              "speaker": "hero",
+              "time": 4,
+              "wait": 3.6
+            },
+            {
+              "do": "waves",
+              "waves": [
+                {
+                  "delay": 1.55,
+                  "spawns": [
+                    {
+                      "enemy": "knight",
+                      "count": 1,
+                      "angle": [0, 0],
+                      "distance": [10, 14],
+                      "startDelay": 0
+                    }
+                  ]
+                },
+                {
+                  "delay": 1.55,
+                  "spawns": [
+                    {
+                      "enemy": "angler",
+                      "count": 1,
+                      "angle": [0, 0],
+                      "distance": [10, 14],
+                      "startDelay": 0
+                    }
+                  ]
+                },
+                {
+                  "delay": 1.55,
+                  "spawns": [
+                    {
+                      "enemy": "knight",
+                      "count": 1,
+                      "angle": [-25, -8],
+                      "distance": [10, 14],
+                      "startDelay": 0
+                    },
+                    {
+                      "enemy": "angler",
+                      "count": 1,
+                      "angle": [8, 25],
+                      "distance": [10, 14],
+                      "startDelay": 1.6
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "say",
+              "text": {
+                "it": "Lo sento cantare tra le pietre. Dov’è il frammento?",
+                "en": "I hear it singing among the stones. Where’s the fragment?"
+              },
+              "speaker": "hero",
+              "time": 4,
+              "wait": 3.6
+            },
+            {
+              "do": "sight",
+              "target": "ruins"
+            },
+            {
+              "do": "restore",
+              "banner": {
+                "it": "Frammento magico recuperato",
+                "en": "Magic fragment recovered"
+              },
+              "wait": 2.4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "say",
+      "text": {
+        "it": "La runa e il frammento vibrano insieme. Il lago risponde.",
+        "en": "The rune and fragment hum together. The lake answers."
+      },
+      "speaker": "hero",
+      "time": 4,
+      "wait": 3.6
+    },
+    {
+      "do": "move",
+      "to": "lake"
+    },
+    {
+      "do": "waves",
+      "waves": [
+        {
+          "delay": 1.55,
+          "spawns": [
+            {
+              "enemy": "thornwing",
+              "count": 1,
+              "angle": [0, 0],
+              "distance": [10, 14],
+              "startDelay": 0
+            }
+          ]
+        },
+        {
+          "delay": 1.55,
+          "spawns": [
+            {
+              "enemy": "angler",
+              "count": 1,
+              "angle": [-25, -8],
+              "distance": [10, 14],
+              "startDelay": 0
+            },
+            {
+              "enemy": "thornwing",
+              "count": 1,
+              "angle": [8, 25],
+              "distance": [10, 14],
+              "startDelay": 1.6
+            }
+          ]
+        },
+        {
+          "delay": 1.55,
+          "spawns": [
+            {
+              "enemy": "rootstalker",
+              "count": 1,
+              "angle": [-25, -8],
+              "distance": [10, 14],
+              "startDelay": 0
+            },
+            {
+              "enemy": "knight",
+              "count": 1,
+              "angle": [8, 25],
+              "distance": [10, 14],
+              "startDelay": 1.6
+            }
+          ]
+        }
+      ],
+      "id": "shore"
+    },
+    {
+      "do": "restore",
+      "banner": {
+        "it": "Il lago dei sussurri",
+        "en": "Whisper Lake"
+      },
+      "wait": 2.4
+    },
+    {
+      "do": "say",
+      "text": {
+        "it": "Qualcosa brilla dietro la nebbia…",
+        "en": "Something glimmers behind the mist…"
+      },
+      "speaker": "hero",
+      "time": 4,
+      "wait": 3.6
+    },
+    {
+      "do": "sight",
+      "target": "cave"
+    },
+    {
+      "do": "choose",
+      "id": "secret",
+      "prompt": {
+        "it": "Segui le luci o raggiungi il santuario",
+        "en": "Follow the lights or enter the sanctuary"
+      },
+      "options": [
+        {
+          "id": "cave",
+          "label": {
+            "it": "Grotta delle lucciole",
+            "en": "Firefly Cave"
+          },
+          "rune": "sight",
+          "toward": "cave",
+          "then": [
+            {
+              "do": "move",
+              "to": "cave"
+            },
+            {
+              "do": "say",
+              "text": {
+                "it": "Le lucciole disegnano il profilo di un gigante.",
+                "en": "The fireflies trace the outline of a giant."
+              },
+              "speaker": "hero",
+              "time": 4,
+              "wait": 3.6
+            },
+            {
+              "do": "waves",
+              "waves": [
+                {
+                  "delay": 1.55,
+                  "spawns": [
+                    {
+                      "enemy": "angler",
+                      "count": 1,
+                      "angle": [-25, -8],
+                      "distance": [10, 14],
+                      "startDelay": 0
+                    },
+                    {
+                      "enemy": "angler",
+                      "count": 1,
+                      "angle": [8, 25],
+                      "distance": [10, 14],
+                      "startDelay": 1.6
+                    }
+                  ]
+                },
+                {
+                  "delay": 1.55,
+                  "spawns": [
+                    {
+                      "enemy": "thornwing",
+                      "count": 1,
+                      "angle": [-25, -8],
+                      "distance": [10, 14],
+                      "startDelay": 0
+                    },
+                    {
+                      "enemy": "rootstalker",
+                      "count": 1,
+                      "angle": [8, 25],
+                      "distance": [10, 14],
+                      "startDelay": 1.6
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "restore",
+              "banner": {
+                "it": "Vista Arcana potenziata da 8 a 12 secondi",
+                "en": "Magical Sight extended from 8 to 12 seconds"
+              },
+              "wait": 2.4
+            },
+            {
+              "do": "say",
+              "text": {
+                "it": "La crepa dorata… la vedrò solo con la Vista Arcana.",
+                "en": "That golden crack… only Magical Sight will show it."
+              },
+              "speaker": "hero",
+              "time": 4,
+              "wait": 3.6
+            },
+            {
+              "do": "move",
+              "to": "lake"
+            }
+          ]
+        },
+        {
+          "id": "altar",
+          "label": {
+            "it": "Santuario",
+            "en": "Sanctuary"
+          },
+          "rune": "shield",
+          "toward": "altar",
+          "then": []
+        }
+      ]
+    },
+    {
+      "do": "move",
+      "to": "altar"
+    },
+    {
+      "do": "say",
+      "text": {
+        "it": "Il santuario… sta respirando.",
+        "en": "The sanctuary… it’s breathing."
+      },
+      "speaker": "hero",
+      "time": 4,
+      "wait": 3.6
+    },
+    {
+      "do": "waves",
+      "waves": [
+        {
+          "delay": 1.55,
+          "spawns": [
+            {
+              "enemy": "guardian",
+              "count": 1,
+              "angle": [0, 0],
+              "distance": [10, 10],
+              "startDelay": 0
+            }
+          ]
+        }
+      ],
+      "id": "boss"
+    },
+    {
+      "do": "dawn"
+    },
+    {
+      "do": "say",
+      "text": {
+        "it": "Ora so cosa sussurrava la palude. Il mio nome.",
+        "en": "Now I know what the marsh was whispering. My name."
+      },
+      "speaker": "hero",
+      "time": 4,
+      "wait": 3.6
+    },
+    {
+      "do": "end"
+    }
+  ]
+}

@@ -74,7 +74,8 @@ export class ChoiceSystem {
     this.layer.classList.add('show');
     document.body.classList.add('choosing');
     g.ui.objectives([{ id: 'choice', done: false, label: loc(this._text(def.prompt)) || t('choice.prompt') }]);
-    g.ui.banner(t('choice.title'), t(g.gestureEngine ? 'choice.hintHand' : 'choice.hint'));
+    if (n === 1) g.ui.banner(t('marsh.remaining'), t('marsh.follow'));
+    else g.ui.banner(t('choice.title'), t(g.gestureEngine ? 'choice.hintHand' : 'choice.hint'));
     g.audio.play('rune');
     addEventListener('keydown', this._key, true);
     return new Promise((resolve) => {

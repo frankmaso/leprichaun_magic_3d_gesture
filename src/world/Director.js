@@ -41,6 +41,11 @@ export class Director {
       const fn = this[`step_${s.do}`];
       if (!fn) { console.warn(`[director] passo sconosciuto: ${s.do}`); continue; }
       if (s.do === 'waves' || s.do === 'puzzle') this.checkpoint = this.index;
+      if (this.level.marsh && ['fork', 'shore', 'boss'].includes(s.id)) {
+        try {
+          localStorage.setItem('lms.marsh.v1', JSON.stringify({ step: s.id, choices: this.choices }));
+        } catch { /* salvataggio disabilitato */ }
+      }
       await fn.call(this, s);
     }
     this.running = false;
@@ -232,6 +237,37 @@ export class Director {
     gate?.openGate();
     this.game.ui.banner(t('hud.pathOpen'));
     await this.wait(2.5);
+  }
+
+  async step_explore(s) {
+    const visited = this.choices[s.id] ??= [];
+    const options = s.options.filter(o => !visited.includes(o.id));
+    if (!options.length) return;
+    const i = await this.game.choice.open({ ...s, options });
+    if (this.cancelled) return;
+    const path = options[i];
+    visited.push(path.id);
+    this.program.splice(this.index + 1, 0, ...path.then, { do: 'move', to: 'hub' },
+      { do: 'wait', time: 1.4 }, s);
+  }
+
+  async step_sight(s) {
+    const g = this.game;
+    if (!g.spells.isActive('sight')) {
+      g.ui.guide(t('marsh.sight'));
+      await this.until(() => g.spells.isActive('sight'));
+      g.ui.guide('');
+    }
+    if (this.cancelled) return;
+    this.level.marsh.reveal(s.target);
+    g.audio.play('gateOpen');
+    await this.wait(2);
+  }
+
+  async step_dawn() {
+    this.level.marsh.dawn = true;
+    this.game.cameraRig.setFocus(new THREE.Vector3(0, 7, -34));
+    await this.wait(4);
   }
 
   async step_choose(s) {

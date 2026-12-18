@@ -80,7 +80,7 @@ export class UI {
   showEnd(result) {
     if (!result) { this.show(null); return; }
     const end = $('#end');
-    $('.t', end).textContent = result === 'victory' ? t('hud.victory') : t('hud.gameOver');
+    $('.t', end).textContent = result === 'victory' ? t(this.marsh ? 'marsh.victory' : 'hud.victory') : t('hud.gameOver');
     $('.s', end).textContent = '';
     $('#btnRetry').classList.toggle('hidden', result === 'victory');
     $('#btnNext').classList.toggle('hidden', !(result === 'victory' && this.nextLevel));

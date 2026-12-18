@@ -219,6 +219,7 @@ export class GestureEngine extends EventBus {
     else if (h.blockPose && h.blockPose !== 'palm' && raw !== h.blockPose && raw !== 'none') h.blockPose = null;
     if (raw !== h.candidate) {
       h.candidate = raw;
+      h.sightSent = false;
       h.candidateSince = t;
     }
     // Il palmo si conferma solo se la mano è quasi ferma (altrimenti è uno scorrimento).
@@ -239,6 +240,10 @@ export class GestureEngine extends EventBus {
       h.holdProgress = h.pose === 'none' ? 0 : 1;
     }
 
+    if (h.pose === 'two' && h.candidate === 'two' && !h.sightSent && t - h.candidateSince >= 1.5) {
+      this.emit('sight', { hand: h.id });
+      h.sightSent = true;
+    }
     this._updatePush(h, t);
     this._updateSwipe(h, t, aspect);
     if (h.pinching) this._updateGrab(h, openness, t);
@@ -278,7 +283,7 @@ export class GestureEngine extends EventBus {
         fs.charge = 0;
       }
     }
-    this._pushSequence(pose, t);
+    if (this._pushSequence(pose, t)) h.sightSent = true;
   }
 
   _endPose(h, t) {
@@ -488,7 +493,7 @@ export class GestureEngine extends EventBus {
         this.emit('sequence', { id: seq.id });
         this.seqProgress.set(seq.id, 0);
         buf.length = 0;
-        return;
+        return true;
       }
     }
   }

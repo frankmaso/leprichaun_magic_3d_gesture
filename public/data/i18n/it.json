@@ -59,7 +59,20 @@
     "victory": "La radura è salva",
     "continue": "Continua"
   },
+  "marsh": {
+    "remaining": "Ultima strada",
+    "follow": "Indica o tocca la runa, oppure premi 1.",
+    "title": "II · La palude dei sussurri",
+    "resume": "Riprendi II",
+    "victory": "La palude torna silenziosa",
+    "sight": "II · Vista Arcana — Due dita alzate per 1,5 s, tasto V o tocca l’occhio.",
+    "phase1": "I · Vento sui massi, scudo sulle onde.",
+    "phase2": "II · Vista Arcana, poi solleva e rilascia due massi.",
+    "phase3": "III · Apri il guscio con Esplosione o Vento.",
+    "exposed": "È vulnerabile! Lancia fulmini."
+  },
   "spells": {
+    "sight": "Vista Arcana",
     "shield": "Scudo di luce",
     "bolt": "Colpo di energia",
     "gust": "Raffica di vento",

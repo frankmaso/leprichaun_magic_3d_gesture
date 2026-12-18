@@ -197,6 +197,10 @@ export class CreatureSprite {
     this.rimPower.value = 0.36 + 0.09 * Math.sin(t * 3 + c.id) + anticip * 1.4 + strike + glow;
     this.rimColor.copy(this.baseRim);
     if (this.pose === 'weak') this.rimColor.setHex(0xffb743);
+    if (c.world.spells.isActive('sight')) {
+      this.rimColor.setRGB(1.7, 0.88, 0.24);
+      this.rimPower.value += 1.25;
+    }
 
     // velocità al suolo → passo
     const moved = c.position.distanceTo(this.lastPos) / Math.max(dt, 1e-3);
@@ -233,6 +237,11 @@ export class CreatureSprite {
       u.uStretch.value = this.stretch;
       u.uSquash.value = this.squash;
       u.uWind.value = wind;
+      if (c.def.key === 'thornwing') {
+        u.uHinge.value = c.vulnerable ? -0.5 : 0.86 * Math.sin(t * 7.5);
+      } else if (c.def.key === 'rootstalker') {
+        u.uHinge.value = c.state === 'strike' ? 0.62 : 0.23 * Math.sin(t * 10);
+      }
       const m = L.material;
       // la posa vecchia resta piena finché la nuova è a metà, poi sfuma:
       // così a metà dissolvenza la creatura non diventa trasparente

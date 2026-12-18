@@ -90,6 +90,9 @@ export class GestureInput {
         }
         for (const d of by('burst')) input.action({ spell: d.id, phase: 'fire', strength: 1, aim: { x: e.x, y: e.y }, source: 'gesture' });
       }),
+      engine.on('sight', () => {
+        for (const d of by('sight')) input.action({ spell: d.id, phase: 'fire', source: 'gesture' });
+      }),
       engine.on('sequence', (e) => {
         for (const d of by(`sequence:${e.id}`)) input.action({ spell: d.id, phase: 'fire', source: 'gesture' });
       }),

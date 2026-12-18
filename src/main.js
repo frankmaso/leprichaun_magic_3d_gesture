@@ -26,12 +26,27 @@ async function boot() {
     loadJson('data/quality.json'), loadJson('data/gestures.json'), loadJson('data/characters.json'),
   ]);
   ui.loading(0.1, t('loadingStep.world'));
+  const levelId = new URLSearchParams(location.search).get('level') || 'clearing';
+  const marsh = levelId === 'marsh';
+  const link = $('#chapter');
+  link.href = marsh ? '?level=clearing' : '?level=marsh';
+  link.dataset.i18n = marsh ? 'subtitle' : 'marsh.title';
+  let save;
+  try { save = JSON.parse(localStorage.getItem('lms.marsh.v1')); } catch {}
+  $('#resume').hidden = !save?.step;
+  if (marsh) {
+    const chapter = await loadJson('data/marsh.json');
+    Object.assign(enemies.enemies, chapter.enemies);
+    spells.spells.push(chapter.sight);
+    $('#menu h2').dataset.i18n = 'marsh.title';
+  }
   const audio = new AudioEngine();
   const game = new Game({ canvas: $('#scene'), ui, audio, data: { spells, enemies, lore, quality, gestures, characters }, base: BASE });
   window.__game = game; // utile per il debug dalla console
-  const levelId = new URLSearchParams(location.search).get('level') || 'clearing';
   await game.loadLevel(levelId, (p) => ui.loading(0.1 + p * 0.85, t('loadingStep.world')));
   ui.buildSpellbar(spells.spells);
+  ui.refreshTexts();
+  ui.marsh = marsh;
   ui.loading(1, t('loadingStep.ready'));
   ui.showDebug(game.debug);
   ui.show('menu');
@@ -95,7 +110,9 @@ async function boot() {
 
   // ?step=waves (o un numero) per partire da un punto dello script: utile per provare
   const params = new URLSearchParams(location.search);
-  const stepParam = params.get('step');
+  const resume = marsh && params.has('resume') && save?.step;
+  const stepParam = params.get('step') || resume || null;
+  if (resume) game.director.choices = save.choices || {};
   // ?dev: strumenti per i test automatici (mano simulata senza fotocamera)
   if (params.has('dev')) {
     const { syntheticResult } = await import('./gestures/syntheticHand.js');

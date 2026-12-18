@@ -44,6 +44,7 @@ export class Terrain {
   }
 
   heightAt(x, z) {
+    if (this.bridge && Math.abs(x) < 1.7 && Math.abs(z - 12) < 5.5) return this.bridge(z);
     return this.baseHeight(x, z) - this.streamInfo(x, z).carve;
   }
 

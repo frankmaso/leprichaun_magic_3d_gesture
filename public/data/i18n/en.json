@@ -59,7 +59,20 @@
     "victory": "The clearing is safe",
     "continue": "Continue"
   },
+  "marsh": {
+    "remaining": "Last path",
+    "follow": "Point at the rune, tap it or press 1.",
+    "title": "II · The Whispering Marsh",
+    "resume": "Continue II",
+    "victory": "The marsh falls silent",
+    "sight": "II · Magical Sight — Hold two fingers up for 1.5 s, press V or tap the eye.",
+    "phase1": "I · Gust reflects boulders. Shield the waves.",
+    "phase2": "II · Use Sight, then lift and release a stone twice.",
+    "phase3": "III · Open the shell with Burst or Gust.",
+    "exposed": "Exposed! Fire bolts."
+  },
   "spells": {
+    "sight": "Magical Sight",
     "shield": "Shield of light",
     "bolt": "Energy bolt",
     "gust": "Gust of wind",

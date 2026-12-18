@@ -1,0 +1,469 @@
+{
+  "enemies": {
+    "rootstalker": {
+      "type": "marsh",
+      "name": {
+        "it": "Ragno delle radici",
+        "en": "Rootstalker"
+      },
+      "hint": {
+        "it": "Vista Arcana lo rivela. Usa il vento!",
+        "en": "Reveal it with Sight. Use Gust!"
+      },
+      "height": 1.9,
+      "health": 95,
+      "radius": 1,
+      "attackRange": 4,
+      "hover": 0,
+      "breakWith": "gust",
+      "color": [
+        0.55,
+        1,
+        0.28
+      ],
+      "mass": 1.6,
+      "speed": 2.1,
+      "attackCooldown": 2.3,
+      "windup": 1.55,
+      "damage": 10,
+      "announce": 1.6,
+      "dieTime": 0.95,
+      "pushScale": 0.65,
+      "resist": {
+        "bolt": 0.65,
+        "gust": 7
+      },
+      "sprite": {
+        "poses": {
+          "idle": {
+            "image": "assets/creatures/rootstalker_idle.webp",
+            "size": [
+              510,
+              444
+            ],
+            "foot": 440
+          },
+          "attack": {
+            "image": "assets/creatures/rootstalker_attack.webp",
+            "size": [
+              512,
+              485
+            ],
+            "foot": 465
+          },
+          "weak": {
+            "image": "assets/creatures/rootstalker_weak.webp",
+            "size": [
+              512,
+              450
+            ],
+            "foot": 436
+          }
+        },
+        "height": 1.9,
+        "center": 0.48,
+        "selfLight": 0.56,
+        "deform": {
+          "sway": 0.012,
+          "flutter": 0.009,
+          "ripple": 0.01,
+          "pulse": 0.016,
+          "speed": 1.6
+        },
+        "particles": [
+          {
+            "type": "spark",
+            "rate": 4,
+            "color": [
+              0.55,
+              1,
+              0.28
+            ],
+            "band": [
+              0.2,
+              0.9
+            ]
+          }
+        ]
+      }
+    },
+    "knight": {
+      "type": "marsh",
+      "name": {
+        "it": "Cavaliere sommerso",
+        "en": "Drowned Knight"
+      },
+      "hint": {
+        "it": "Spezza la guardia con un masso.",
+        "en": "Break its guard with a boulder."
+      },
+      "height": 2.65,
+      "health": 150,
+      "radius": 1,
+      "attackRange": 7,
+      "hover": 0,
+      "breakWith": "rock",
+      "color": [
+        0.18,
+        0.97,
+        1
+      ],
+      "mass": 1.6,
+      "speed": 2.1,
+      "attackCooldown": 2.3,
+      "windup": 1.55,
+      "damage": 10,
+      "announce": 1.6,
+      "dieTime": 0.95,
+      "pushScale": 0.65,
+      "resist": {
+        "bolt": 0.65,
+        "rock": 4
+      },
+      "sprite": {
+        "poses": {
+          "idle": {
+            "image": "assets/creatures/knight_idle.webp",
+            "size": [
+              452,
+              580
+            ],
+            "foot": 555
+          },
+          "attack": {
+            "image": "assets/creatures/knight_attack.webp",
+            "size": [
+              568,
+              539
+            ],
+            "foot": 516
+          },
+          "weak": {
+            "image": "assets/creatures/knight_weak.webp",
+            "size": [
+              512,
+              574
+            ],
+            "foot": 521
+          }
+        },
+        "height": 2.65,
+        "center": 0.48,
+        "selfLight": 0.56,
+        "deform": {
+          "sway": 0.012,
+          "flutter": 0.009,
+          "ripple": 0.01,
+          "pulse": 0.016,
+          "speed": 1.6
+        },
+        "particles": [
+          {
+            "type": "spark",
+            "rate": 4,
+            "color": [
+              0.18,
+              0.97,
+              1
+            ],
+            "band": [
+              0.2,
+              0.9
+            ]
+          }
+        ]
+      }
+    },
+    "angler": {
+      "type": "marsh",
+      "name": {
+        "it": "Divoralanterne",
+        "en": "Lantern Eater"
+      },
+      "hint": {
+        "it": "Usa Nova prima che assorba la magia.",
+        "en": "Cast Nova before it drains your magic."
+      },
+      "height": 1.8,
+      "health": 105,
+      "radius": 0.9,
+      "attackRange": 8,
+      "hover": 1.5,
+      "breakWith": "nova",
+      "color": [
+        1,
+        0.65,
+        0.14
+      ],
+      "mass": 1.6,
+      "speed": 2.1,
+      "attackCooldown": 2.3,
+      "windup": 1.55,
+      "damage": 10,
+      "announce": 1.6,
+      "dieTime": 0.95,
+      "pushScale": 0.65,
+      "resist": {
+        "bolt": 0.65,
+        "nova": 2
+      },
+      "sprite": {
+        "poses": {
+          "idle": {
+            "image": "assets/creatures/angler_idle.webp",
+            "size": [
+              512,
+              512
+            ],
+            "foot": 496
+          },
+          "attack": {
+            "image": "assets/creatures/angler_attack.webp",
+            "size": [
+              512,
+              512
+            ],
+            "foot": 496
+          },
+          "weak": {
+            "image": "assets/creatures/angler_weak.webp",
+            "size": [
+              512,
+              512
+            ],
+            "foot": 445
+          }
+        },
+        "height": 1.8,
+        "center": 0.48,
+        "selfLight": 0.56,
+        "deform": {
+          "sway": 0.012,
+          "flutter": 0.009,
+          "ripple": 0.01,
+          "pulse": 0.016,
+          "speed": 1.6
+        },
+        "particles": [
+          {
+            "type": "spark",
+            "rate": 4,
+            "color": [
+              1,
+              0.65,
+              0.14
+            ],
+            "band": [
+              0.2,
+              0.9
+            ]
+          }
+        ]
+      }
+    },
+    "thornwing": {
+      "type": "marsh",
+      "name": {
+        "it": "Alaspina",
+        "en": "Thornwing"
+      },
+      "hint": {
+        "it": "Para la picchiata, poi usa il fulmine.",
+        "en": "Shield the dive, then fire a bolt."
+      },
+      "height": 2,
+      "health": 100,
+      "radius": 1,
+      "attackRange": 7,
+      "hover": 2.4,
+      "breakWith": "shield",
+      "color": [
+        0.84,
+        0.37,
+        1
+      ],
+      "mass": 1.6,
+      "speed": 2.1,
+      "attackCooldown": 2.3,
+      "windup": 1.55,
+      "damage": 10,
+      "announce": 1.6,
+      "dieTime": 0.95,
+      "pushScale": 0.65,
+      "resist": {
+        "bolt": 0.25,
+        "shield": 1
+      },
+      "sprite": {
+        "poses": {
+          "idle": {
+            "image": "assets/creatures/thornwing_idle.webp",
+            "size": [
+              512,
+              512
+            ],
+            "foot": 501
+          },
+          "attack": {
+            "image": "assets/creatures/thornwing_attack.webp",
+            "size": [
+              512,
+              512
+            ],
+            "foot": 495
+          },
+          "weak": {
+            "image": "assets/creatures/thornwing_weak.webp",
+            "size": [
+              512,
+              512
+            ],
+            "foot": 425
+          }
+        },
+        "height": 2,
+        "center": 0.48,
+        "selfLight": 0.56,
+        "deform": {
+          "sway": 0.012,
+          "flutter": 0.009,
+          "ripple": 0.01,
+          "pulse": 0.016,
+          "speed": 1.6
+        },
+        "particles": [
+          {
+            "type": "spark",
+            "rate": 4,
+            "color": [
+              0.84,
+              0.37,
+              1
+            ],
+            "band": [
+              0.2,
+              0.9
+            ]
+          }
+        ]
+      }
+    },
+    "guardian": {
+      "type": "guardian",
+      "name": {
+        "it": "Guardiano antico",
+        "en": "Ancient Guardian"
+      },
+      "hint": {
+        "it": "Respingi i massi con il vento.",
+        "en": "Send boulders back with Gust."
+      },
+      "height": 7.8,
+      "health": 540,
+      "radius": 3.8,
+      "attackRange": 10,
+      "hover": 0,
+      "breakWith": "reflect",
+      "color": [
+        0.35,
+        1,
+        0.88
+      ],
+      "mass": 9999,
+      "speed": 2.1,
+      "attackCooldown": 2.3,
+      "windup": 1.55,
+      "damage": 18,
+      "announce": 3,
+      "dieTime": 3,
+      "pushScale": 0,
+      "resist": {
+        "bolt": 0.65,
+        "reflect": 1
+      },
+      "sprite": {
+        "poses": {
+          "idle": {
+            "image": "assets/creatures/guardian_idle.webp",
+            "size": [
+              620,
+              611
+            ],
+            "foot": 590
+          },
+          "attack": {
+            "image": "assets/creatures/guardian_attack.webp",
+            "size": [
+              634,
+              611
+            ],
+            "foot": 590
+          },
+          "weak": {
+            "image": "assets/creatures/guardian_weak.webp",
+            "size": [
+              620,
+              643
+            ],
+            "foot": 630
+          },
+          "fallen": {
+            "image": "assets/creatures/guardian_fallen.webp",
+            "size": [
+              634,
+              643
+            ],
+            "foot": 620
+          }
+        },
+        "height": 7.8,
+        "center": 0.48,
+        "selfLight": 0.56,
+        "deathPose": "fallen",
+        "deform": {
+          "sway": 0.012,
+          "flutter": 0.009,
+          "ripple": 0.01,
+          "pulse": 0.016,
+          "speed": 0.65
+        },
+        "particles": [
+          {
+            "type": "spark",
+            "rate": 4,
+            "color": [
+              0.35,
+              1,
+              0.88
+            ],
+            "band": [
+              0.2,
+              0.9
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "sight": {
+    "id": "sight",
+    "type": "sight",
+    "name": "spells.sight",
+    "rune": "sight",
+    "color": [
+      0.69,
+      0.55,
+      1
+    ],
+    "trigger": {
+      "gesture": "sight",
+      "keys": [
+        "KeyV"
+      ],
+      "touch": "button"
+    },
+    "cost": 0,
+    "cooldown": 10,
+    "sound": "rune"
+  }
+}

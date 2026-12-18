@@ -1,3 +1,4 @@
+import { SightSpell } from './SightSpell.js';
 import { ShieldSpell } from './ShieldSpell.js';
 import { BoltSpell } from './BoltSpell.js';
 import { GustSpell } from './GustSpell.js';
@@ -10,7 +11,7 @@ import { WispsSpell } from './WispsSpell.js';
  * Per un effetto nuovo: crea una classe che estende BaseSpell e aggiungila qui.
  */
 export const SPELL_TYPES = {
-  shield: ShieldSpell,
+  shield: ShieldSpell, sight: SightSpell,
   bolt: BoltSpell,
   gust: GustSpell,
   telekinesis: TelekinesisSpell,

@@ -1,5 +1,15 @@
 # Leprechaun Saga - Lancio del Magic
 
+## Capitolo II · La palude dei sussurri
+
+Scegli il secondo capitolo dal menu o premi **Continua** dopo la radura. Wis segue i sentieri automaticamente. Ai bivi indica una runa con la mano, cliccala, toccala o premi il numero mostrato. Puoi visitare la Foresta delle radici e le Rovine sommerse in qualsiasi ordine. Il ritorno al bivio, il lago e il santuario sono punti di salvataggio nel browser. **Riprendi II** carica l’ultimo punto raggiunto. La vittoria cancella il salvataggio.
+
+- **Vista Arcana** si attiva tenendo indice e medio alzati per 1,5 secondi, premendo **V** o toccando l’occhio. Non costa magia. Rivela il ponte, le tracce nascoste, i ragni e la crepa nella corazza del Guardiano. La grotta facoltativa estende la durata da 8 a 12 secondi.
+- **Guardiano antico**. Respingi i massi con il vento e para le onde con lo scudo. Nella seconda fase attiva la Vista, poi solleva e rilascia due massi con la telecinesi. La Vista corregge la traiettoria. Nella terza fase apri il guscio con il vento o l’esplosione e colpisci con i fulmini.
+- Il livello e gli incontri sono in `public/data/levels/marsh.json`. Le creature e la Vista sono in `public/data/marsh.json`. Per le prove usa `?level=marsh`, `&step=fork`, `&step=shore` o `&step=boss`. Le prove usano lo stesso salvataggio della partita.
+
+## Il gioco
+
 Prima "fetta verticale" giocabile di un gioco web 3D tratto dal racconto fantasy **The Leprechaun Saga**. Il protagonista è il lepricauno **Wis** (sprite disegnati, configurabile in `public/data/characters.json`) e la magia si lancia **con i gesti delle mani** davanti alla webcam.
 
 - Three.js con materiali PBR, ombre morbide, nebbia, tone mapping ACES, bloom, vignettatura e grana. La resa pittorica si attiva e disattiva con il tasto **P**.
