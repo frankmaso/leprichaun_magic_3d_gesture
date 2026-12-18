@@ -59,7 +59,7 @@ export class Game extends EventBus {
     const q = this.qualityMgr.preset;
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, q.pixelRatio));
+    renderer.setPixelRatio(this.qualityMgr.pixelRatio(innerWidth, innerHeight));
     renderer.setSize(innerWidth, innerHeight, false);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -106,7 +106,6 @@ export class Game extends EventBus {
   }
 
   applyQuality(q) {
-    this.renderer?.setPixelRatio(Math.min(window.devicePixelRatio, q.pixelRatio));
     this.renderer && this.resize();
     this.post?.applyQuality(q);
     this.lights?.setCount(q.lights);
@@ -122,6 +121,8 @@ export class Game extends EventBus {
   resize() {
     const w = innerWidth;
     const h = innerHeight;
+    const ratio = this.qualityMgr.pixelRatio(w, h);
+    if (this.renderer.getPixelRatio() !== ratio) this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(w, h, false);
     this.post?.setSize(w, h);
     this.camera3.aspect = w / h;
@@ -264,6 +265,11 @@ export class Game extends EventBus {
     this.ui.showDebug(on);
   }
 
+  endChoiceInput() {
+    this.gestureEngine?.endChoice();
+    this._swallow.clear();
+  }
+
   _onAction(a) {
     if (a.ui === 'pause') {
       if (this.state === 'playing') this.pause(true);
@@ -281,6 +287,11 @@ export class Game extends EventBus {
     // ignora il seguito (rilascio, lancio) di un'azione iniziata durante la scelta
     if (this._swallow.has(a.spell)) {
       if (a.phase === 'fire' || a.phase === 'end' || a.phase === 'cancel') this._swallow.delete(a.spell);
+      return;
+    }
+    if (this.director?.academy && a.spell !== this.director.academy.id &&
+        a.phase !== 'cancel' && a.phase !== 'end') {
+      if (this.director.academy.id) this.director.academy.mismatch(a);
       return;
     }
     this.spells.handle(a);
@@ -374,14 +385,17 @@ export class Game extends EventBus {
   _loop() {
     requestAnimationFrame(this._loop);
     const nowMs = performance.now();
-    const realDt = Math.min(0.1, (nowMs - this._last) / 1000);
+    const elapsed = (nowMs - this._last) / 1000;
+    const realDt = Math.min(0.1, elapsed);
     this._last = nowMs;
-    this.qualityMgr.update(realDt);
+    if (document.hidden) return;
+    if (this.state === 'playing') this.qualityMgr.update(elapsed);
+    if (this.tracker) this.gestureEngine.expire(nowMs / 1000);
     // riconoscimento della mano: se il gioco fatica, meno rilevamenti al secondo
     if (this.tracker) {
       const base = this.quality.detectFps;
       const fps = this.qualityMgr.fps;
-      if (fps < 40) this.tracker.maxFps = Math.min(base, 15);
+      if (fps < 40) this.tracker.maxFps = Math.min(base, 20);
       else if (fps > 52) this.tracker.maxFps = base;
     }
 
@@ -400,6 +414,14 @@ export class Game extends EventBus {
     const dt = this.paused ? 0 : realDt * this.timeScale;
     this.ui.setSlowMo(preparing && !this.paused);
 
+    // Il menu e la pausa restano animati a 10 Hz. UI e calibrazione restano reattive.
+    const idle = this.state !== 'playing';
+    if (idle && nowMs - (this._idleRender ?? -Infinity) < 100) {
+      this.ui.update(realDt, this);
+      this.audio.update(realDt);
+      return;
+    }
+    this._idleRender = nowMs;
     if (this.level && this.ready) {
       wind.uTime.value += dt || realDt * 0.2;
       updateShadowShared(dt);

@@ -105,7 +105,9 @@ export class HandOverlay {
 
       // anello di conferma della posa
       const target = h.candidate !== 'none' && h.candidate !== h.pose ? h.candidate : h.pose;
-      const progress = h.candidate !== h.pose ? h.holdProgress : (h.pose !== 'none' ? 1 : 0);
+      const progress = h.candidate === 'two' && !h.sightSent
+        ? Math.min(1, (h.lastSeen - h.candidateSince) / 1.5)
+        : h.candidate !== h.pose ? h.holdProgress : (h.pose !== 'none' ? 1 : 0);
       if (target !== 'none') {
         ctx.globalAlpha = 0.25;
         ctx.strokeStyle = '#ffffff';

@@ -8,7 +8,7 @@ const HIT = 0.085; // raggio di aggancio sullo schermo (in altezze dello schermo
 /**
  * Bivio: rune luminose a terra davanti ad Alf, una per ogni strada.
  * Si sceglie in quattro modi, tutti equivalenti:
- *  - mano: tieni la mano (qualsiasi posa) sopra la runa finché l'anello si riempie;
+ *  - mano: indica la runa con la punta dell'indice finché l'anello si riempie;
  *  - mouse: clic sulla runa, oppure tienici sopra il puntatore;
  *  - touch: tocca la runa;
  *  - tastiera: 1/2/3, oppure ←/→ e Invio.
@@ -195,6 +195,8 @@ export class ChoiceSystem {
     this.layer.classList.remove('show');
     document.body.classList.remove('choosing');
     g.ui.objectives([]);
+    // Il dito usato per scegliere non deve iniziare una presa dopo il bivio.
+    g.endChoiceInput();
     this.active = null;
     act.resolve(o ? o.i : 0);
   }
@@ -217,8 +219,8 @@ export class ChoiceSystem {
     if (act.done) return;
     // cursori: mani presenti + puntatore del mouse (se si è mosso di recente)
     const cursors = [];
-    for (const h of g.gestureEngine?.hands ?? []) if (h.present && h.features) cursors.push(h.features.center);
-    if (g.input.mouseActive) cursors.push(g.input.mouse);
+    for (const h of g.gestureEngine?.hands ?? []) if (h.present && !h.missing && h.features && h.pose === 'point') cursors.push(h.features.indexTip);
+    if (!cursors.length && g.input.mouseActive) cursors.push(g.input.mouse);
     const hovered = new Set(cursors.map((c) => this._hit(c)).filter(Boolean));
     act.opts.forEach((o, k) => {
       const hot = hovered.has(o) || this.focus === k;

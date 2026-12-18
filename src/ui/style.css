@@ -168,7 +168,21 @@ body.choosing #spellbar, body.choosing #touch { opacity: .3; pointer-events: non
 #pointer .label { position: absolute; left: 36px; top: -14px; white-space: nowrap; font-size: 18px; color: #fff; text-shadow: 0 2px 6px #000, 0 0 12px var(--c); }
 body.pointing #hands { opacity: .18; }
 
-#chapters { display:flex; gap:1em; margin:4px auto; font-size:clamp(14px,2vw,18px); }
+#lesson:not([hidden]) {
+  position: absolute; top: 3%; left: 50%; transform: translateX(-50%);
+  display: grid; width: min(45vw, 490px); gap: 5px; padding: 10px 15px;
+  background: linear-gradient(140deg, #102d26f2, #0b171bed);
+  border: 1px solid var(--line); border-radius: 12px; text-align:center;
+  font-size:clamp(13px,1.8vw,18px); box-shadow:0 6px 24px #0006;
+}
+#lesson strong { color:var(--gold); }
+#lesson small { color:#bcdacf; font:12px system-ui; }
+#lesson progress { width:100%; height:6px; accent-color:var(--gold); }
+@media (max-height:480px) {
+  #lesson:not([hidden]) { top:1%; width:44vw; padding:5px 8px; gap:2px; left:54%; }
+  #lesson small { font-size:10px; }
+}
+#chapters { display:flex; flex-wrap:wrap; justify-content:center; gap:1em; margin:4px auto; font-size:clamp(14px,2vw,18px); }
 #chapters a { color:#ffdd91; text-underline-offset:4px; }
 #guardian:not([hidden]) { position:absolute; top:2%; left:50%; transform:translateX(-50%); width:43%; display:grid; text-align:center; font-size:clamp(12px,1.6vw,19px); color:#ffedc5; background:#0b1528dc; border-radius:12px; padding:6px; }
 #guardian progress { width:100%; accent-color:#62e6cb; height:10px; }

@@ -228,14 +228,22 @@ export class HandTracker {
     else requestAnimationFrame(() => this._tick());
   }
 
+  // Mantiene la frazione di intervallo residua fra due frame della camera.
+  _due(now) {
+    const period = 1000 / this.maxFps;
+    if (now + 1 < (this._nextDetect ?? 0)) return false;
+    this._nextDetect = Math.max(this._nextDetect ?? now, now - period * 0.75) + period;
+    return true;
+  }
+
   _tick() {
     if (!this.running) return;
     const v = this.video;
     const now = performance.now();
-    const minGap = 1000 / this.maxFps - 2;
+    if (document.hidden) return this._schedule();
     if (this.worker) {
       if (this._busy && now - this._lastDetect > 1000) this._busy = false; // risultato perso: non bloccarti
-      if (!this._busy && v.readyState >= 2 && v.currentTime !== this._lastVideoTime && now - this._lastDetect >= minGap) {
+      if (!this._busy && v.readyState >= 2 && v.currentTime !== this._lastVideoTime && this._due(now)) {
         this._lastVideoTime = v.currentTime;
         this._lastDetect = now;
         this._busy = true;
@@ -250,7 +258,7 @@ export class HandTracker {
           })
           .catch((err) => { this._busy = false; console.error('[HandTracker]', err); });
       }
-    } else if (this.landmarker && v.readyState >= 2 && v.currentTime !== this._lastVideoTime && now - this._lastDetect >= minGap) {
+    } else if (this.landmarker && v.readyState >= 2 && v.currentTime !== this._lastVideoTime && this._due(now)) {
       this._lastVideoTime = v.currentTime;
       this._lastDetect = now;
       try {

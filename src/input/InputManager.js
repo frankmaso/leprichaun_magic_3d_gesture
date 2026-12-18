@@ -57,6 +57,7 @@ export class GestureInput {
     const gestures = (d) => [].concat(d.trigger?.gestures ?? d.trigger?.gesture ?? []);
     const by = (g) => defs.filter((d) => gestures(d).includes(g));
     this.charging = new Map();
+    this.grabOwner = null;
     this.offs = [
       engine.on('pose:start', (e) => {
         for (const d of by(`hold:${e.pose}`)) input.action({ spell: d.id, phase: 'start', aim: { x: e.x, y: e.y }, source: 'gesture' });
@@ -72,12 +73,22 @@ export class GestureInput {
         for (const d of by('swipe')) input.action({ spell: d.id, phase: 'fire', dir: e.dir, aim: { x: e.x, y: e.y }, source: 'gesture' });
       }),
       engine.on('pinch:start', (e) => {
+        if (this.grabOwner !== null) return;
+        this.grabOwner = e.hand;
         for (const d of by('pinch')) input.action({ spell: d.id, phase: 'start', aim: { x: e.x, y: e.y }, source: 'gesture' });
       }),
       engine.on('pinch:move', (e) => {
+        if (this.grabOwner !== e.hand) return;
         for (const d of by('pinch')) input.action({ spell: d.id, phase: 'update', aim: { x: e.x, y: e.y }, source: 'gesture' });
       }),
+      engine.on('pinch:cancel', (e) => {
+        if (this.grabOwner !== e.hand) return;
+        this.grabOwner = null;
+        for (const d of by('pinch')) input.action({ spell: d.id, phase: 'cancel', source: 'gesture' });
+      }),
       engine.on('pinch:end', (e) => {
+        if (this.grabOwner !== e.hand) return;
+        this.grabOwner = null;
         for (const d of by('pinch')) input.action({ spell: d.id, phase: 'end', velocity: { x: e.vx, y: e.vy }, aim: { x: e.x, y: e.y }, source: 'gesture' });
       }),
       engine.on('spread', (e) => {

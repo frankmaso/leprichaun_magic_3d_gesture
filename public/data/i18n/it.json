@@ -59,6 +59,42 @@
     "victory": "La radura è salva",
     "continue": "Continua"
   },
+  "academy": {
+    "title": "Accademia di Magia",
+    "done": "Sette magie padroneggiate",
+    "summary": "Lanci riusciti {casts} · Altri comandi {other} · Perdite di tracciamento {lost}",
+    "good": "Prova superata!",
+    "camera": "Mano",
+    "other": "Ho riconosciuto {spell}. Riprova.",
+    "adapted": "Calibrato",
+    "gesture": {
+      "shield": "Tieni il palmo aperto e fermo per parare la sfera.",
+      "bolt": "Mira alla lanterna. Chiudi il pugno, arretra e spingi verso la camera.",
+      "gust": "Muovi il palmo aperto rapidamente di lato.",
+      "telekinesis": "Indica il masso finché si solleva. Sposta l’indice sulla runa e tienilo fermo.",
+      "nova": "Stringi il pugno per mezzo secondo, poi aprilo di scatto.",
+      "sight": "Alza indice e medio per 1,5 s per rivelare la runa.",
+      "wisp": "Due dita, pugno, due dita. Mantieni ogni posa per mezzo secondo."
+    },
+    "keyboard": {
+      "shield": "Tieni premuta la barra spaziatrice per parare la sfera.",
+      "bolt": "Mira alla lanterna e rilascia il clic sinistro.",
+      "gust": "Premi Q o E.",
+      "telekinesis": "Punta il masso, tieni premuto T e rilascialo sopra la runa.",
+      "nova": "Premi R.",
+      "sight": "Premi V per rivelare la runa.",
+      "wisp": "Premi 1."
+    },
+    "touch": {
+      "shield": "Tieni premuto lo scudo per parare la sfera.",
+      "bolt": "Tocca la lanterna, poi premi e rilascia il fulmine.",
+      "gust": "Tocca una freccia del vento.",
+      "telekinesis": "Trascina il masso sulla runa e rilascialo.",
+      "nova": "Tocca Esplosione.",
+      "sight": "Tocca l’occhio per rivelare la runa.",
+      "wisp": "Tocca la runa dei fuochi fatui."
+    }
+  },
   "marsh": {
     "remaining": "Ultima strada",
     "follow": "Indica o tocca la runa, oppure premi 1.",
@@ -138,7 +174,7 @@
   "choice": {
     "title": "Un bivio",
     "hint": "Scegli la strada: clicca o tocca una runa, oppure tasti 1–2 (←/→ e Invio)",
-    "hintHand": "Tieni la mano sopra una runa finché l'anello si riempie",
+    "hintHand": "Indica una runa con l’indice finché l’anello si riempie",
     "prompt": "Scegli una strada"
   },
   "guide": {

@@ -77,7 +77,7 @@ export class Calibration {
     if (!this.running) return;
     const step = CALIBRATION_STEPS[this.stepIndex];
     // usa la mano più grande (la più vicina)
-    const hand = this.engine.hands.filter((h) => h.present && h.features).sort((a, b) => b.features.palmSize - a.features.palmSize)[0];
+    const hand = this.engine.hands.filter((h) => h.present && !h.missing && h.features).sort((a, b) => b.features.palmSize - a.features.palmSize)[0];
     this.hint = '';
     if (!hand) this.hint = 'noHand';
     else {
@@ -87,7 +87,8 @@ export class Calibration {
     }
     // Il tempo avanza solo se la mano è visibile (tranne nell'introduzione).
     if (step.id === 'intro' || hand) this.time += dt;
-    if (hand && step.id !== 'intro' && this.time > SETTLE) {
+    if (hand && !this.hint && step.id !== 'intro' && this.time > SETTLE && hand.lastSeen !== this.lastSample) {
+      this.lastSample = hand.lastSeen;
       const f = hand.features;
       this.samples[step.id].push({
         ext: (f.curl.index + f.curl.middle + f.curl.ring + f.curl.pinky) / 4,
@@ -113,7 +114,9 @@ export class Calibration {
     const openPinch = median(s.palm.map((x) => x.pinch));
     const size = median([...s.palm, ...s.fist].map((x) => x.size));
     const ok = { palm: s.palm.length > 10, fist: s.fist.length > 10, pinch: s.pinch.length > 10 };
-    if (ok.palm && ok.fist && openExt - fistExt > 0.3) {
+    if (!(openExt - fistExt > 0.3)) ok.fist = false;
+    if (!(openPinch > pinchD * 1.5)) ok.pinch = false;
+    if (ok.palm && ok.fist) {
       // Restringiamo un po' l'intervallo: così le pose "a metà" vengono comunque riconosciute.
       c.openRatio = openExt - (openExt - fistExt) * 0.08;
       c.curlRatio = fistExt + (openExt - fistExt) * 0.08;
@@ -125,6 +128,7 @@ export class Calibration {
     if (Number.isFinite(size)) c.palmSize = size;
     c.quality = (ok.palm ? 1 : 0) + (ok.fist ? 1 : 0) + (ok.pinch ? 1 : 0);
     this.result = c;
+    if (!c.quality || c.quality < (loadCalibration()?.quality ?? 0)) return;
     saveCalibration(c);
     this.engine.setCalibration(c);
   }

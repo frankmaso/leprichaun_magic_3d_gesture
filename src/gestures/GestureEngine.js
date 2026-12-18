@@ -45,6 +45,7 @@ function makeHand(id) {
   return {
     id,
     present: false,
+    seqBuffer: [], seqProgress: new Map(),
     lastSeen: -1,
     handedness: '',
     score: 0,
@@ -93,8 +94,7 @@ export class GestureEngine extends EventBus {
     this.spreadReady = 0;
     this.spreadHistory = [];
     this.spreadCooldownUntil = 0;
-    this.seqBuffer = [];
-    this.seqProgress = new Map();
+    this.autoSamples = { palm: [], fist: [] };
     this.enabled = true;
     this.stats = { detectFps: 0, inferenceMs: 0, handsVisible: 0, quality: 0, lastT: 0 };
     this._frames = [];
@@ -144,29 +144,27 @@ export class GestureEngine extends EventBus {
       return { flatImg, flatWorld, cx, cy, label: cat?.categoryName || '', score: cat?.score ?? 1 };
     });
 
-    // Associa ogni rilevamento allo slot più vicino (identità stabile anche se
-    // MediaPipe confonde destra/sinistra).
-    const used = new Set();
-    const assigned = new Map();
-    for (const det of detections.slice(0, 2)) {
-      let best = -1;
-      let bestD = Infinity;
-      for (const h of this.hands) {
-        if (used.has(h.id)) continue;
-        const last = h.history[h.history.length - 1];
-        const d = h.present && last ? Math.hypot(last.x - det.cx, last.y - det.cy) : 10 + h.id;
-        if (d < bestD) { bestD = d; best = h.id; }
-      }
-      used.add(best);
-      assigned.set(best, det);
-    }
+    this.expire(t);
+    // Confronta entrambe le assegnazioni: l'ordine del rilevatore puo cambiare.
+    const cost = (h, d) => {
+      if (!d) return 0;
+      if (!h.present) return 2;
+      const penalty = h.score > .8 && d.score > .8 && h.handedness !== d.label ? .24 : 0;
+      return Math.hypot((h.features.center.x - d.cx) * aspect, h.features.center.y - d.cy) + penalty;
+    };
+    const [a, b] = this.hands;
+    const [x, y] = detections;
+    const assigned = cost(a, x) + cost(b, y) <= cost(a, y) + cost(b, x) ? [x, y] : [y, x];
 
     for (const h of this.hands) {
-      const det = assigned.get(h.id);
+      const det = assigned[h.id];
       if (det) this._updateHand(h, det, t, aspect);
-      else if (h.present && t - h.lastSeen > this.config.lostTime) this._loseHand(h, t);
+      else if (h.present) h.missing = true;
     }
     this._updateSpread(t, aspect);
+    for (const h of this.hands) {
+      if (h.present && !h.missing && !this.spreadReady && t >= this.spreadCooldownUntil) this._updateSwipe(h, t, aspect);
+    }
   }
 
   _updateStats(t, result, inferenceMs) {
@@ -193,6 +191,16 @@ export class GestureEngine extends EventBus {
       h.present = true;
       this.emit('hand:found', { hand: h.id });
     }
+    if (h.missing) {
+      // Una pausa nel tracciamento non costituisce un lancio.
+      h.history.length = 0;
+      h.grabOpenSince = -1;
+      h.burst.fistSince = -1;
+      if (h.candidate !== h.pose || t - h.lastSeen > .15) h.candidateSince = t;
+      h.imgFilter.reset();
+      h.worldFilter.reset();
+    }
+    h.missing = false;
     h.lastSeen = t;
     h.handedness = det.label;
     h.score = det.score;
@@ -210,6 +218,9 @@ export class GestureEngine extends EventBus {
 
     const speed = this._speed(h, 0.15, aspect);
 
+    if (raw === h.pose && (raw === 'palm' || raw === 'fist') && speed < .35 && !h.pinching) {
+      this._adapt(raw, f);
+    }
     this._updateBurst(h, raw, openness, t);
 
     // --- Conferma delle pose tenute ---
@@ -240,13 +251,27 @@ export class GestureEngine extends EventBus {
       h.holdProgress = h.pose === 'none' ? 0 : 1;
     }
 
-    if (h.pose === 'two' && h.candidate === 'two' && !h.sightSent && t - h.candidateSince >= 1.5) {
+    if (!h.pinching && h.pose === 'two' && h.candidate === 'two' && !h.sightSent && t - h.candidateSince >= 1.5) {
       this.emit('sight', { hand: h.id });
       h.sightSent = true;
     }
     this._updatePush(h, t);
-    this._updateSwipe(h, t, aspect);
     if (h.pinching) this._updateGrab(h, openness, t);
+  }
+
+  // Adatta dolcemente le soglie in memoria. La calibrazione manuale resta prioritaria.
+  _adapt(pose, f) {
+    if (this.calibration.quality === 3 || f.palmSize < .035 || f.palmSize > .25) return;
+    const samples = this.autoSamples[pose];
+    samples.push((f.curl.index + f.curl.middle + f.curl.ring + f.curl.pinky) / 4);
+    if (samples.length > 30) samples.shift();
+    const { palm, fist } = this.autoSamples;
+    if (palm.length < 10 || fist.length < 10) return;
+    const open = median(palm), closed = median(fist);
+    if (open - closed < .5) return;
+    this.calibration.openRatio = Math.min(2.3, Math.max(1.8, open));
+    this.calibration.curlRatio = Math.min(1.3, Math.max(.9, closed));
+    this.stats.adapted = true;
   }
 
   _speed(h, window, aspect) {
@@ -283,7 +308,7 @@ export class GestureEngine extends EventBus {
         fs.charge = 0;
       }
     }
-    if (this._pushSequence(pose, t)) h.sightSent = true;
+    if (this._pushSequence(h, pose, t)) h.sightSent = true;
   }
 
   _endPose(h, t) {
@@ -406,7 +431,7 @@ export class GestureEngine extends EventBus {
 
   _updateSwipe(h, t, aspect) {
     const cfg = this.config.swipe;
-    if (t < h.swipeCooldownUntil || h.pinching || h.fist.active) return;
+    if (h.blockPose === 'palm' || t < h.swipeCooldownUntil || h.pinching || h.fist.active) return;
     const hist = h.history;
     if (hist.length < 3) return;
     const last = hist[hist.length - 1];
@@ -434,7 +459,7 @@ export class GestureEngine extends EventBus {
   _updateSpread(t, aspect) {
     const cfg = this.config.spread;
     const [a, b] = this.hands;
-    const both = a.present && b.present && a.features && b.features;
+    const both = !a.missing && !b.missing && a.present && b.present && a.features && b.features;
     const open = (h) => {
       const last = h.history[h.history.length - 1];
       return last && last.open > (cfg.openMin ?? 0.5);
@@ -467,10 +492,10 @@ export class GestureEngine extends EventBus {
     }
   }
 
-  _pushSequence(pose, t) {
+  _pushSequence(h, pose, t) {
     const seqs = this.config.sequences || [];
     if (!seqs.length) return;
-    const buf = this.seqBuffer;
+    const buf = h.seqBuffer;
     if (buf.length && buf[buf.length - 1].pose === pose && t - buf[buf.length - 1].t < 0.6) return;
     buf.push({ pose, t });
     while (buf.length && t - buf[0].t > this.config.sequenceWindow) buf.shift();
@@ -485,21 +510,52 @@ export class GestureEngine extends EventBus {
         }
         if (ok) { best = k; break; }
       }
-      if (best !== (this.seqProgress.get(seq.id) || 0)) {
-        this.seqProgress.set(seq.id, best);
+      if (best !== (h.seqProgress.get(seq.id) || 0)) {
+        h.seqProgress.set(seq.id, best);
         this.emit('sequence:progress', { id: seq.id, step: best, total: poses.length });
       }
       if (best === poses.length) {
-        this.emit('sequence', { id: seq.id });
-        this.seqProgress.set(seq.id, 0);
+        this.emit('sequence', { id: seq.id, hand: h.id });
+        h.seqProgress.set(seq.id, 0);
         buf.length = 0;
         return true;
       }
     }
   }
 
+  endChoice() {
+    for (const h of this.hands) {
+      if (h.pinching) {
+        this.emit('pinch:cancel', { hand: h.id });
+        h.pinching = false;
+      }
+      h.history.length = 0;
+      h.seqBuffer.length = 0;
+      h.seqProgress.clear();
+      h.fist.active = false;
+      h.burst.fistSince = -1;
+    }
+  }
+
+  expire(t) {
+    if (t - this.stats.lastT > this.config.lostTime) {
+      this.stats.handsVisible = this.stats.detectFps = 0;
+    }
+    for (const h of this.hands) {
+      if (h.present && t - h.lastSeen > this.config.lostTime) this._loseHand(h, t);
+    }
+  }
+
   _loseHand(h, t) {
-    this._endGrab(h, t);
+    if (h.pinching) this.emit('pinch:cancel', { hand: h.id });
+    h.pinching = false;
+    h.blockPose = null;
+    h.burst.fistSince = -1;
+    h.seqBuffer.length = 0;
+    h.seqProgress.clear();
+    h.sightSent = false;
+    this.spreadHistory.length = 0;
+    this.spreadReady = 0;
     this._endPose(h, t);
     h.present = false;
     h.candidate = 'none';

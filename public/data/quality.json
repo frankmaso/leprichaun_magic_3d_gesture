@@ -15,7 +15,7 @@
     "low": {
       "pixelRatio": 0.8, "shadows": false, "shadowMapSize": 512, "bloom": true, "bloomResolution": 0.3,
       "particles": 0.35, "grass": 0.25, "trees": 0.5, "terrainSegments": 100, "fogLayers": 2,
-      "lights": 3, "smaa": false, "detectFps": 15, "noise": false
+      "lights": 3, "smaa": false, "detectFps": 20, "noise": false
     }
   }
 }

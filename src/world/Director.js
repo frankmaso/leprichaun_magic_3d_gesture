@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createEnemy } from '../entities/enemies/index.js';
 import { t, loc } from '../i18n/i18n.js';
+import { Academy } from './Academy.js';
 import { Beacons } from '../fx/Beacon.js';
 
 /**
@@ -199,6 +200,7 @@ export class Director {
 
   /** Come gioca la persona adesso: gesti, tastiera e mouse o touch. */
   _inputMode() {
+    if (this.game.tracker) return 'gesture';
     if (document.body.classList.contains('touch')) return 'touch';
     const handSeen = this.game.gestureEngine?.hands.some((h) => h.present);
     if ((this.game.tracker || handSeen) && !this.game.input?.mouseActive) return 'gesture';
@@ -237,6 +239,18 @@ export class Director {
     gate?.openGate();
     this.game.ui.banner(t('hud.pathOpen'));
     await this.wait(2.5);
+  }
+
+  async step_practice(s) {
+    this.academy ??= new Academy(this.game);
+    for (const id of s.spells) {
+      this.academy.begin(id);
+      await this.until(() => this.academy.success);
+      this.academy.stop();
+      if (this.cancelled) return;
+      await this.wait(1.25);
+    }
+    this.academy.hide();
   }
 
   async step_explore(s) {

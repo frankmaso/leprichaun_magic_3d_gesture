@@ -1,5 +1,13 @@
 # Leprechaun Saga - Lancio del Magic
 
+## Accademia di Magia
+
+Apri **Accademia di Magia** dal menu o usa `?level=academy`. Con **Gioca con le mani** puoi provare tutte le magie con una sola mano. Lo scudo para una sfera innocua, il colpo accende la lanterna e la telecinesi porta il masso sulla runa. Al bivio indica una delle due rune con l’indice. Wis raggiunge la seconda zona per le ultime tre prove. Puoi usare anche tastiera, mouse e touch.
+
+Il riquadro mostra i fotogrammi al secondo del gioco, i rilevamenti al secondo della camera e la durata media dell’inferenza in millisecondi. Il riepilogo conta lanci, comandi diversi da quello richiesto e perdite di tracciamento durante le prove. Anche allontanare volontariamente la mano può contare come perdita. Questi contatori da soli non misurano la precisione del riconoscimento.
+
+L’Accademia avvia subito la pratica. Il sistema adatta le soglie in memoria dopo aver osservato palmo e pugno stabili. La calibrazione manuale completa ha la precedenza. Se la camera perde la mano per oltre 300 ms, la telecinesi viene annullata senza imprimere velocità al masso. Nessun fotogramma viene salvato.
+
 ## Capitolo II · La palude dei sussurri
 
 Scegli il secondo capitolo dal menu o premi **Continua** dopo la radura. Wis segue i sentieri automaticamente. Ai bivi indica una runa con la mano, cliccala, toccala o premi il numero mostrato. Puoi visitare la Foresta delle radici e le Rovine sommerse in qualsiasi ordine. Il ritorno al bivio, il lago e il santuario sono punti di salvataggio nel browser. **Riprendi II** carica l’ultimo punto raggiunto. La vittoria cancella il salvataggio.
@@ -80,7 +88,7 @@ Il gioco usa percorsi relativi (`base: './'` in `vite.config.js`), quindi funzio
 
 Il protagonista avanza da solo da un punto all'altro: le mani servono solo per la magia.
 Ai **bivi** compaiono a terra due o tre rune luminose, una per strada. Per scegliere:
-- **mano**: tienila sopra una runa finché l'anello si riempie (circa 1 s);
+- Con la **mano**, tieni la punta dell’indice sulla runa per 1,25 secondi.
 - **mouse**: clicca la runa (o tienici sopra il puntatore);
 - **touch**: tocca la runa;
 - **tastiera**: 1 / 2 / 3, oppure ← / → e Invio.
@@ -278,7 +286,7 @@ Per un passo nuovo aggiungi un metodo `step_<nome>` in `src/world/Director.js`. 
 
 ## 9. Qualità e prestazioni
 
-- Al primo avvio la qualità è **Alta su PC** e **Bassa su telefono**. In modalità *Automatica* scende se gli FPS restano sotto 40 e risale se restano sopra 57 (`public/data/quality.json`).
+- La modalità **Automatica** parte da Bassa su telefono, Media su PC oltre due milioni di pixel e Alta sugli altri PC. La qualità scende sotto 40 FPS e risale sopra 57 FPS per periodi prolungati. Se il livello Basso scende sotto 30 FPS, il gioco può ridurre ancora la risoluzione interna. Menu e pausa aggiornano la scena 3D al massimo dieci volte al secondo.
 - Il preset decide risoluzione, ombre, bloom, densità di erba e particelle, numero di luci dinamiche e frequenza del riconoscimento della mano (30/24/15 al secondo).
 - Le luci dinamiche sono un insieme fisso "prestato" agli effetti, così non si ricompilano gli shader a metà partita.
 

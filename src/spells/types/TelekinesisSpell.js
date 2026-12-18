@@ -28,7 +28,7 @@ export class TelekinesisSpell extends BaseSpell {
   }
 
   handle(phase, p) {
-    if (p.source === 'gesture') return this._handlePointer(phase, p);
+    if (p.source === 'gesture' || (phase === 'cancel' && this.ptr)) return this._handlePointer(phase, p);
     const w = this.world;
     if (phase === 'start') {
       if (this.rock || !this.canCast()) return;

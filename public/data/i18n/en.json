@@ -59,6 +59,42 @@
     "victory": "The clearing is safe",
     "continue": "Continue"
   },
+  "academy": {
+    "title": "Academy of Magic",
+    "done": "Seven spells mastered",
+    "summary": "Successful casts {casts} · Other inputs {other} · Tracking losses {lost}",
+    "good": "Lesson complete!",
+    "camera": "Hand",
+    "other": "Detected {spell}. Try again.",
+    "adapted": "Calibrated",
+    "gesture": {
+      "shield": "Hold your open palm still to block the orb.",
+      "bolt": "Aim at the lantern. Make a fist, pull back and push toward the camera.",
+      "gust": "Sweep your open palm sideways quickly.",
+      "telekinesis": "Point at the stone until it rises. Move your index finger to the rune and hold.",
+      "nova": "Make a fist for half a second, then snap your hand open.",
+      "sight": "Raise index and middle fingers for 1.5 s to reveal the rune.",
+      "wisp": "Two fingers, fist, two fingers. Hold each for half a second."
+    },
+    "keyboard": {
+      "shield": "Hold Space to block the orb.",
+      "bolt": "Aim at the lantern and release the left mouse button.",
+      "gust": "Press Q or E.",
+      "telekinesis": "Aim at the stone, hold T and release over the rune.",
+      "nova": "Press R.",
+      "sight": "Press V to reveal the rune.",
+      "wisp": "Press 1."
+    },
+    "touch": {
+      "shield": "Hold Shield to block the orb.",
+      "bolt": "Tap the lantern, then press and release Bolt.",
+      "gust": "Tap a wind arrow.",
+      "telekinesis": "Drag the stone onto the rune and release.",
+      "nova": "Tap Burst.",
+      "sight": "Tap the eye to reveal the rune.",
+      "wisp": "Tap Rune of the wisps."
+    }
+  },
   "marsh": {
     "remaining": "Last path",
     "follow": "Point at the rune, tap it or press 1.",
@@ -138,7 +174,7 @@
   "choice": {
     "title": "A fork in the path",
     "hint": "Choose your way: click or tap a rune, or press 1–2 (←/→ and Enter)",
-    "hintHand": "Hold your hand over a rune until its ring fills",
+    "hintHand": "Point your index finger at a rune until the ring fills",
     "prompt": "Choose a path"
   },
   "guide": {

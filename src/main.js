@@ -28,17 +28,23 @@ async function boot() {
   ui.loading(0.1, t('loadingStep.world'));
   const levelId = new URLSearchParams(location.search).get('level') || 'clearing';
   const marsh = levelId === 'marsh';
+  const academy = levelId === 'academy';
+  if (academy) {
+    $('#academyLink').href = '?level=clearing';
+    $('#academyLink').dataset.i18n = 'subtitle';
+    ui.academy = true;
+  }
   const link = $('#chapter');
   link.href = marsh ? '?level=clearing' : '?level=marsh';
   link.dataset.i18n = marsh ? 'subtitle' : 'marsh.title';
   let save;
   try { save = JSON.parse(localStorage.getItem('lms.marsh.v1')); } catch {}
   $('#resume').hidden = !save?.step;
-  if (marsh) {
+  if (marsh || academy) {
     const chapter = await loadJson('data/marsh.json');
     Object.assign(enemies.enemies, chapter.enemies);
     spells.spells.push(chapter.sight);
-    $('#menu h2').dataset.i18n = 'marsh.title';
+    $('#menu h2').dataset.i18n = academy ? 'academy.title' : 'marsh.title';
   }
   const audio = new AudioEngine();
   const game = new Game({ canvas: $('#scene'), ui, audio, data: { spells, enemies, lore, quality, gestures, characters }, base: BASE });
@@ -148,7 +154,7 @@ async function boot() {
     audio.play('ui');
     landscapeFullscreen();
     const ok = engine ? true : await askCamera();
-    if (ok && !loadCalibration()) await calibrate();
+    if (ok && !loadCalibration() && !academy) await calibrate();
     startGame();
   };
   $('#btnPlayNoCam').onclick = async () => {

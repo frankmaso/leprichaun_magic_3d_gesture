@@ -15,5 +15,5 @@
   "sequences": [
     { "id": "rune_wisp", "poses": ["two", "fist", "two"] }
   ],
-  "detectFps": { "high": 30, "medium": 24, "low": 15 }
+  "detectFps": { "high": 30, "medium": 24, "low": 20 }
 }

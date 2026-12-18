@@ -1,0 +1,337 @@
+{
+  "id": "academy",
+  "name": {
+    "it": "Accademia di Magia",
+    "en": "Academy of Magic"
+  },
+  "seed": 478,
+  "next": "clearing",
+  "atmosphere": {
+    "sky": {
+      "elevation": 9,
+      "azimuth": 207,
+      "turbidity": 8,
+      "rayleigh": 2.2,
+      "mieCoefficient": 0.01,
+      "mieDirectionalG": 0.88,
+      "exposure": 0.16,
+      "clouds": 0.45
+    },
+    "hdri": null,
+    "environmentIntensity": 0.35,
+    "fog": {
+      "color": "#43617a",
+      "density": 0.021
+    },
+    "groundFog": {
+      "color": "#72b6bd",
+      "height": 1.4,
+      "opacity": 0.3
+    },
+    "sun": {
+      "color": "#ffc07b",
+      "intensity": 3.1
+    },
+    "hemi": {
+      "sky": "#accfff",
+      "ground": "#93688a",
+      "intensity": 1.32
+    },
+    "lightShafts": 5,
+    "fireflies": 240,
+    "exposure": 1
+  },
+  "terrain": {
+    "size": 150,
+    "noise": {
+      "amplitude": 0.7,
+      "scale": 0.06
+    },
+    "rim": {
+      "start": 24,
+      "end": 48,
+      "height": 7
+    },
+    "hills": [
+      {
+        "x": 9,
+        "z": -54,
+        "radius": 26,
+        "height": 10
+      }
+    ],
+    "stream": {
+      "points": [
+        [
+          -75,
+          12
+        ],
+        [
+          -30,
+          16
+        ],
+        [
+          -10,
+          12
+        ],
+        [
+          8,
+          15
+        ],
+        [
+          30,
+          11
+        ],
+        [
+          75,
+          15
+        ]
+      ],
+      "width": 2.6,
+      "depth": 0.9
+    },
+    "path": {
+      "points": [
+        [
+          0,
+          26
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          3,
+          -6
+        ],
+        [
+          4,
+          -16
+        ],
+        [
+          6,
+          -30
+        ],
+        [
+          8,
+          -44
+        ],
+        [
+          9,
+          -54
+        ]
+      ],
+      "width": 1.8
+    }
+  },
+  "vegetation": {
+    "trees": {
+      "count": 165,
+      "minRadius": 21,
+      "maxRadius": 70,
+      "avoidPath": 4.5,
+      "avoidStream": 3
+    },
+    "grass": {
+      "count": 26000,
+      "radius": 34
+    },
+    "ferns": {
+      "count": 260,
+      "radius": 30
+    }
+  },
+  "props": [
+    {
+      "type": "hollowTree",
+      "id": "hollowTree",
+      "x": -6.5,
+      "z": -9.5,
+      "rotation": 0.6,
+      "scale": 1
+    },
+    {
+      "type": "tree",
+      "x": -5,
+      "z": 20,
+      "scale": 1.2
+    },
+    {
+      "type": "tree",
+      "x": 7,
+      "z": 22,
+      "scale": 1.35
+    },
+    {
+      "type": "tree",
+      "x": -10,
+      "z": 17,
+      "scale": 0.8
+    },
+    {
+      "type": "tree",
+      "x": 12,
+      "z": 18,
+      "scale": 0.85
+    },
+    {
+      "type": "tree",
+      "x": -12,
+      "z": -5,
+      "scale": 1.4
+    },
+    {
+      "type": "tree",
+      "x": 15,
+      "z": -14,
+      "scale": 1.3
+    },
+    {
+      "type": "tree",
+      "x": 14,
+      "z": -2,
+      "scale": 1.15
+    },
+    {
+      "type": "tree",
+      "x": -16,
+      "z": 8,
+      "scale": 0.95
+    },
+    {
+      "type": "tree",
+      "x": 17,
+      "z": 9,
+      "scale": 1.05
+    }
+  ],
+  "interactives": [
+    {
+      "id": "aim",
+      "type": "lantern",
+      "x": 0,
+      "z": -5,
+      "y": 1.55
+    },
+    {
+      "id": "rock",
+      "type": "rock",
+      "x": 2,
+      "z": 1,
+      "size": 0.62
+    },
+    {
+      "id": "plate",
+      "type": "runePlate",
+      "x": -2,
+      "z": -1,
+      "glyph": "telekinesis"
+    }
+  ],
+  "waypoints": {
+    "start": {
+      "x": 0,
+      "z": 5,
+      "look": [
+        0,
+        1.4,
+        -5
+      ]
+    },
+    "oak": {
+      "x": -7,
+      "z": -3,
+      "look": [
+        -7,
+        1.5,
+        -13
+      ]
+    },
+    "brook": {
+      "x": 7,
+      "z": -3,
+      "look": [
+        7,
+        1.5,
+        -13
+      ]
+    }
+  },
+  "script": [
+    {
+      "do": "place",
+      "at": "start"
+    },
+    {
+      "do": "practice",
+      "spells": [
+        "shield",
+        "bolt",
+        "gust",
+        "telekinesis"
+      ]
+    },
+    {
+      "do": "choose",
+      "id": "path",
+      "prompt": {
+        "it": "Indica una runa con l’indice",
+        "en": "Point your index finger at a rune"
+      },
+      "options": [
+        {
+          "id": "oak",
+          "toward": "oak",
+          "label": {
+            "it": "Quercia",
+            "en": "Oak"
+          },
+          "rune": "tree",
+          "color": [
+            1,
+            0.8,
+            0.36
+          ]
+        },
+        {
+          "id": "brook",
+          "toward": "brook",
+          "label": {
+            "it": "Ruscello",
+            "en": "Brook"
+          },
+          "rune": "water"
+        }
+      ]
+    },
+    {
+      "do": "wait",
+      "time": 1
+    },
+    {
+      "do": "practice",
+      "spells": [
+        "nova",
+        "sight",
+        "wisp"
+      ]
+    },
+    {
+      "do": "end"
+    }
+  ],
+  "music": {
+    "theme": "lament",
+    "tempo": 60,
+    "root": "D",
+    "mode": "dorian",
+    "combatLayer": true
+  },
+  "hero": {
+    "character": "wis"
+  }
+}
